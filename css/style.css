@@ -37,7 +37,7 @@ font-size:18px;
 .logo-icon{
 width:36px;
 height:36px;
-background:linear-gradient(135deg,#6366f1,#4338ca);
+background:linear-gradient(135deg,#3357f9,#8d23f7);
 color:white;
 display:flex;
 align-items:center;
@@ -54,6 +54,10 @@ gap:30px;
 .nav a{
 text-decoration:none;
 color:#333;
+}
+
+.nav a:hover{
+color: #2563eb;
 }
 
 .header-icons{
@@ -95,8 +99,10 @@ margin-bottom:6px;
 }
 
 .footer-text{
+font-family: 'Inter', sans-serif;
+font-weight: 400;
 margin-top:10px;
-color:#666;
+color:#4A5565;
 }
 
 .newsletter{
@@ -122,11 +128,34 @@ cursor:pointer;
 
 .footer-bottom{
 text-align:center;
-padding:20px;
+padding-top:40px;
 border-top:1px solid #ddd;
 margin-top:30px;
 font-size:14px;
-color:#666;
+color:#4A5565;
+}
+
+.footer_nav{
+text-align: center;
+padding-top: 10px;    
+}
+
+.footer_nav a{
+color:#4A5565;
+text-decoration: none;
+}
+
+.footer_nav a:hover{
+color: #2563eb;
+}
+
+.footer_link a{
+color:#4A5565;
+text-decoration: none;
+}
+
+.footer_link a:hover{
+color: #2563eb;
 }
 
 html, body {
