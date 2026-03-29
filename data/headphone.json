@@ -1,0 +1,57 @@
+{
+  "id": "premium-wireless-headphones",
+  "category": {
+    "breadcrumbs": ["Products", "Audio", "Premium Wireless Headphones"],
+    "main": "Audio"
+  },
+  "name": "Premium Wireless Headphones",
+  "rating": {
+    "value": 4.5,
+    "reviewsCount": 327
+  },
+  "price": {
+    "current": 299.99,
+    "currency": "USD",
+    "formatted": "$299.99",
+    "shipping": "Free shipping"
+  },
+  "highlights": {
+    "batteryLife": "40 hours",
+    "connectivity": "Bluetooth 5.3",
+    "noiseCancellation": "Active ANC"
+  },
+  "description": "Experience immersive audio with our premium wireless headphones. Featuring advanced noise cancellation, 40-hour battery life, and studio-quality sound. Perfect for music enthusiasts and professionals who demand the best audio experience.",
+  "quantity": {
+    "default": 1,
+    "min": 1,
+    "step": 1
+  },
+  "cta": {
+    "addToCartText": "Add to Cart"
+  },
+  "sections": [
+    {
+      "title": "Technical Specifications",
+      "type": "accordion",
+      "expanded": false,
+      "content": [
+        { "label": "Battery Life", "value": "40 hours" },
+        { "label": "Connectivity", "value": "Bluetooth 5.3" },
+        { "label": "Noise Cancellation", "value": "Active ANC" },
+        { "label": "Driver Size", "value": "40mm" },
+        { "label": "Weight", "value": "250g" },
+        { "label": "Charging Time", "value": "2 hours" }
+      ]
+    }
+  ],
+
+  "media": {
+    "mainImage": "/images/products/premium-wireless-headphones/main.jpg",
+    "gallery": [
+      "/images/products/premium-wireless-headphones/main.jpg"
+    ]
+  },
+  "availability": {
+    "inStock": true
+  }
+}
