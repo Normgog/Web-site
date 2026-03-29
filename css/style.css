@@ -318,3 +318,68 @@ color:#4A5565;
     font-family: 'Inter', sans-serif;
     color:#4A5565;
 }
+
+
+.about-info {
+    display: grid;
+    /* Две колонки */
+    grid-template-columns: repeat(2, 1fr);
+    /* Расстояние между колонками и строками */
+    gap: 30px 40px; 
+    
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 12px;
+    max-width: 1200px; /* Немного уменьшил для компактности как на фото */
+    margin: 0 auto 40px; 
+    font-family: 'Inter', sans-serif;
+    color: #4A5565;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* Стили для верхнего заголовка */
+.about-title {
+    grid-column: 1 / -1; /* Растягиваем на обе колонки */
+    font-size: 18px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+}
+
+/* Каждый блок (иконка + текст) */
+.about-item {
+    display: flex;
+    align-items: flex-start; /* Выравнивание по верхнему краю */
+    gap: 15px; /* Отступ между иконкой и текстом */
+}
+
+.about-icons {
+    min-width: 36px; /* Чтобы круг не сжимался */
+    height: 36px;
+    background: #EBF5FF; /* Светло-голубой как на фото */
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.about-icons img {
+    width: 18px;
+    height: 18px;
+}
+
+/* Стилизация текста */
+.about-content h3 {
+    margin: 0 0 5px 0;
+    font-size: 16px;
+    color: #1a1a1a;
+}
+
+.about-content p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #717D96; /* Серый цвет для почты/телефона */
+}
+
+
