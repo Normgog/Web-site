@@ -46,9 +46,11 @@
   ],
 
   "media": {
-    "mainImage": "/images/products/premium-wireless-headphones/main.jpg",
+    "mainImage": "/data/products_photo/headphones.jfif",
     "gallery": [
-      "/images/products/premium-wireless-headphones/main.jpg"
+      "/data/products_photo/headphones.jfif",
+      "/data/products_photo/pc.jfif",
+      "/data/products_photo/pc.jfif"
     ]
   },
   "availability": {

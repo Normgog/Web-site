@@ -12,11 +12,22 @@ fetch('data/headphone.json')
                         : `<span class="breadcrumb-link">${item}</span>`;
                 })
                 .join('<span class="breadcrumb-separator"> › </span>');
+
+const mainImage = document.getElementById('main-image');
+mainImage.src = product.media.mainImage;
+const miniImage = document.getElementById('mini-images');
+let galleryHtml =''
+product.media.gallery.forEach((imgUrl, index) => {
+    const activeClass = index === 0 ? 'active' : '';
+    galleryHtml +=`<img class="mini-image ${activeClass}" src="${imgUrl}" onclick="updatePhoto(this)">`;
+});
+miniImage.innerHTML = galleryHtml;
         document.getElementById('product-rating_value').innerHTML = `(${product.rating.value})`;
         createStars(product.rating.value);
+        document.getElementById('product-rating_reviewsCount').innerText=`Based on ${product.rating.reviewsCount} reviews`;
         document.getElementById('product-priceCount').innerHTML = product.price.formatted;
         document.getElementById("product-price_shipping").innerHTML = product.price.shipping;
-        const highlights = product.highlights; // Ваш объект с данными
+        const highlights = product.highlights;
         let htmlContent = '<ul>';
         for (const [key, value] of Object.entries(highlights)) {
 
@@ -31,7 +42,7 @@ fetch('data/headphone.json')
         const specsSection = product.sections.find(s => s.title === "Technical Specifications");
 
         if (specsSection) {
-            // Устанавливаем заголовок
+
             document.getElementById('accordion-title').innerText = specsSection.title;
 
 
@@ -95,5 +106,35 @@ function createStars(rating, maxStars = 5) {
 
         ratingEl.appendChild(star);
     }
+}
+function updatePhoto(element) {
+
+    if (element.classList.contains('active')) return;
+    const mainImg = document.getElementById('main-image');
+    mainImg.src = element.src;
+    document.querySelectorAll('.mini-image').forEach(img => {
+        img.classList.remove('active');
+    });
+    element.classList.add('active');
+}
+
+function changeSlide(direction) {
+    const thumbnails = document.querySelectorAll('.mini-image');
+    let currentIndex = 0;
+
+
+    thumbnails.forEach((img, index) => {
+        if (img.classList.contains('active')) {
+            currentIndex = index;
+        }
+    });
+
+
+    let newIndex = currentIndex + direction;
+
+    if (newIndex >= thumbnails.length) newIndex = 0;
+    if (newIndex < 0) newIndex = thumbnails.length - 1;
+
+    updatePhoto(thumbnails[newIndex]);
 }
 

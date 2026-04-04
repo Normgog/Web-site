@@ -2,8 +2,9 @@
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 16px;
+    margin:0 auto 16px;
     font-size: 14px;
+    max-width: 1469px;
 }
 
 .breadcrumb-link {
@@ -33,14 +34,58 @@
     align-items: start;
 
 }
-
+.product-image{
+    display: grid;
+    gap: 15px;
+}
+.mini-images {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+.mini-image{
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s ease;
+}
+.mini-image.active {
+    border-color: #007bff;
+}
+.mini-image:not(.active):hover {
+    border-color: rgb(208, 212, 219);
+}
 .product-image img {
-    display: block;
     width: 100%;
-    height: auto;
     border-radius: 16px;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
 }
+.nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.8);
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.main-image{
+    position: relative;
+}
+.nav-btn:hover {
+    background: #fff;
+}
+.prev { left: 10px; }
+.next { right: 10px; }
 .star {
     font-size: 24px;
     margin-right: 2px;
@@ -71,17 +116,65 @@
 }
 
 .product-rating{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+}
+#product-rating_reviewsCount {
+    font-size: 14px;
+    color: #777;
+    margin-top: 0;
+    margin-bottom: 16px;
 }
 .product-price{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 5px;
 }
-#product-highlights{
+#product-priceCount {
+    font-size: 32px;
+    font-weight: 800;
+    color: #2563EB;
+}
+#product-price_shipping {
+    color: #888;
+    font-size: 14px;
+}
+.product-highlights{
     background: #EFF6FF;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
 }
-
+#product-highlights ul {
+    padding-left: 20px;
+    margin: 0;
+}
+#product-highlights li {
+     margin-bottom: 8px;
+     font-size: 15px;
+     list-style-type: disc;
+     line-height: 1.4;
+ }
+#product-highlights li::marker {
+    color: #2563eb;
+}
+#product-keyHighlights {
+    font-weight: bold;
+    margin-bottom: 10px;
+    display: block;
+}
+#product-description{
+    color: #000000;
+    font-size: 20px;
+}
+#product-description_text {
+    line-height: 1.6;
+    color: #4B5563;
+    font-size: 16px;
+}
 .quantity-selector {
     margin: 20px 0;
 }
@@ -110,6 +203,7 @@
     text-align: center;
 }
 .add-to-cart-btn {
+    max-width: 600px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -135,3 +229,61 @@
 }
 
 
+
+
+.product-specs-accordion {
+    max-width: 600px;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fff;
+    font-family: sans-serif;
+    margin-top: 10px;
+}
+
+/* Шапка (кнопка) */
+.accordion-header {
+    width: 100%;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 16px;
+    outline: none;
+}
+
+/* Контент (самое важное для анимации) */
+.accordion-content {
+    max-height: 0; /* По умолчанию скрыт */
+    overflow: hidden; /* Обрезаем всё, что не влезает */
+    transition: max-height 0.4s ease-out, padding 0.4s ease; /* Плавный переход */
+    padding: 0 20px; /* Боковые отступы */
+}
+
+/* Когда добавлен класс .active */
+.accordion-content.active {
+    max-height: 1000px; /* Достаточно большое число, чтобы влез весь список */
+    padding-bottom: 10px; /* Немного места снизу в открытом виде */
+}
+
+/* Стили строк внутри (как на картинке) */
+.spec-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 0;
+    border-top: 1px solid #f0f0f0;
+}
+
+/* Иконка стрелочки */
+.accordion-icon {
+    transition: transform 0.3s ease;
+    font-size: 12px;
+    color: #888;
+}
+.accordion-icon.rotate {
+    transform: rotate(180deg);
+}
