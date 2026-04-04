@@ -21,7 +21,6 @@ function showSection(id) {
   window.scrollTo(0, 0);
 }
 
-
 function isIndexPage() {
   return (
     window.location.pathname.endsWith("index.html") ||
@@ -29,7 +28,6 @@ function isIndexPage() {
     window.location.pathname === ""
   );
 }
-
 
 function setupNavigation() {
   const links = document.querySelectorAll(".nav a");
@@ -50,7 +48,9 @@ function setupNavigation() {
   });
 }
 
-
+/* =========================
+   HEADER / FOOTER
+========================= */
 fetch("/header.html")
   .then(res => res.text())
   .then(data => {
@@ -67,15 +67,6 @@ fetch("/header.html")
     }
   });
 
-
-window.addEventListener("hashchange", () => {
-  if (isIndexPage()) {
-    const id = window.location.hash.replace("#", "");
-    showSection(id);
-  }
-});
-
-
 fetch("/footer.html")
   .then(res => res.text())
   .then(data => {
@@ -84,3 +75,90 @@ fetch("/footer.html")
 
     footer.innerHTML = data;
   });
+
+window.addEventListener("hashchange", () => {
+  if (isIndexPage()) {
+    const id = window.location.hash.replace("#", "");
+    showSection(id);
+  }
+});
+
+/* =========================
+   STARS
+========================= */
+function renderStars(rating) {
+  const maxStars = 5;
+
+  let starsHTML = "";
+
+  for (let i = 1; i <= maxStars; i++) {
+    let fill = 0;
+
+    if (rating >= i) {
+      fill = 100;
+    } else if (rating > i - 1) {
+      fill = (rating - (i - 1)) * 100;
+    }
+
+    starsHTML += `
+      <span class="star">
+        <span class="star-fill" style="width:${fill}%">★</span>
+        <span class="star-empty">★</span>
+      </span>
+    `;
+  }
+
+  return starsHTML;
+}
+
+/* =========================
+   PRODUCTS LIST
+========================= */
+function loadProducts() {
+  fetch("/data/products.json")
+    .then(res => res.json())
+    .then(products => {
+      const container = document.getElementById("products-list");
+
+      if (!container) return;
+
+      container.innerHTML = "";
+
+      products.forEach(product => {
+        const card = document.createElement("div");
+        card.classList.add("product-card");
+
+        card.innerHTML = `
+          <img src="${product.media.mainImage}" alt="${product.name}">
+          <h3>${product.name}</h3>
+
+          <p class="rating">
+            <span class="stars">
+              ${renderStars(product.rating.value)}
+            </span>
+            <span class="reviews">(${product.rating.reviewsCount})</span>
+          </p>
+
+          <div class="price-row">
+            <p class="price">${product.price.formatted}</p>
+            <p class="category">${product.category.main}</p>
+          </div>
+        `;
+
+        /* =========================
+           🔥 ВОТ ИЗМЕНЕНИЕ
+           ПЕРЕХОД НА cart.html
+        ========================= */
+        card.addEventListener("click", () => {
+          window.location.href = `/cart.html?id=${product.id}`;
+        });
+
+        container.appendChild(card);
+      });
+    })
+    .catch(err => console.error("Ошибка загрузки товаров:", err));
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadProducts();
+});

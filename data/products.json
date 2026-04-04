@@ -1,0 +1,350 @@
+[
+{
+  "id": "premium-wireless-headphones",
+  "category": {
+    "breadcrumbs": ["Products", "Audio", "Premium Wireless Headphones"],
+      "main": "Audio"
+  },
+  "name": "Premium Wireless Headphones",
+  "rating": {
+    "value": 4.5,
+    "reviewsCount": 327
+  },
+  "price": {
+    "current": 299.99,
+    "currency": "USD",
+    "formatted": "$299.99",
+    "shipping": "Free shipping"
+  },
+  "highlights": {
+    "batteryLife": "40 hours",
+    "connectivity": "Bluetooth 5.3",
+    "noiseCancellation": "Active ANC"
+  },
+  "description": "Experience immersive audio with our premium wireless headphones. Featuring advanced noise cancellation, 40-hour battery life, and studio-quality sound. Perfect for music enthusiasts and professionals who demand the best audio experience.",
+  "quantity": {
+    "default": 1,
+    "min": 1,
+    "step": 1
+  },
+  "cta": {
+    "addToCartText": "Add to Cart"
+  },
+  "sections": [
+    {
+      "title": "Technical Specifications",
+      "type": "accordion",
+      "expanded": false,
+      "content": [
+        { "label": "Battery Life", "value": "40 hours" },
+        { "label": "Connectivity", "value": "Bluetooth 5.3" },
+        { "label": "Noise Cancellation", "value": "Active ANC" },
+        { "label": "Driver Size", "value": "40mm" },
+        { "label": "Weight", "value": "250g" },
+        { "label": "Charging Time", "value": "2 hours" }
+      ]
+    }
+  ],
+
+  "media": {
+    "mainImage": "/data/products_photo/headphones.jfif",
+    "gallery": [
+      "/images/products/premium-wireless-headphones/main.jpg"
+    ]
+  },
+  "availability": {
+    "inStock": true
+  }
+},
+
+
+{
+  "id": "portable-bluetooth-speaker",
+  "category": {
+    "breadcrumbs": ["Products", "Audio", "Portable Bluetooth Speaker"],
+      "main": "Audio"
+  },
+  "name": "Portable Bluetooth Speaker",
+  "rating": {
+    "value": 3.7,
+    "reviewsCount": 197
+  },
+  "price": {
+    "current": 129.99,
+    "currency": "USD",
+    "formatted": "$129.99",
+    "shipping": "Free shipping"
+  },
+  "highlights": {
+    "batteryLife": "40 hours",
+    "connectivity": "Bluetooth 5.3",
+    "noiseCancellation": "Active ANC"
+  },
+  "description": "Take your music anywhere with this powerful portable speaker. Delivers rich, immersive sound with deep bass. Waterproof design perfect for outdoor adventures and pool parties.",
+  "quantity": {
+    "default": 1,
+    "min": 1,
+    "step": 1
+  },
+  "cta": {
+    "addToCartText": "Add to Cart"
+  },
+  "sections": [
+    {
+      "title": "Technical Specifications",
+      "type": "accordion",
+      "expanded": false,
+      "content": [
+        { "label": "Output Power", "value": "20W" },
+        { "label": "Battery Life", "value": "15 hours" },
+        { "label": "Water Rating", "value": "IPX7" },
+        { "label": "Bluetooth", "value": "5.2" },
+        { "label": "Range", "value": "30 meters" },
+        { "label": "Charging", "value": "USB-C" }
+      ]
+    }
+  ],
+
+  "media": {
+    "mainImage": "/data/products_photo/speaker.jfif",
+    "gallery": [
+      "/images/products/premium-wireless-headphones/main.jpg"
+    ]
+  },
+  "availability": {
+    "inStock": true
+  }
+},
+
+{
+  "id": "professional-dslr-camera",
+  "category": {
+    "breadcrumbs": ["Products", "Photography", "Professional DSLR Camera"],
+      "main": "Photography"
+  },
+  "name": "Professional DSLR Camera",
+  "rating": {
+    "value": 5.0,
+    "reviewsCount": 1118
+  },
+  "price": {
+    "current": 2499.99,
+    "currency": "USD",
+    "formatted": "$2499.99",
+    "shipping": "Free shipping"
+  },
+  "highlights": {
+    "batteryLife": "40 hours",
+    "connectivity": "Bluetooth 5.3",
+    "noiseCancellation": "Active ANC"
+  },
+  "description": "Capture stunning images with this professional-grade DSLR camera. Features a full-frame sensor, 4K video recording, and exceptional low-light performance. Perfect for serious photographers and videographers.",
+  "quantity": {
+    "default": 1,
+    "min": 1,
+    "step": 1
+  },
+  "cta": {
+    "addToCartText": "Add to Cart"
+  },
+  "sections": [
+    {
+      "title": "Technical Specifications",
+      "type": "accordion",
+      "expanded": false,
+      "content": [
+        { "label": "Sensor", "value": "45MP Full-Frame" },
+        { "label": "Video", "value": "4K 60fps" },
+        { "label": "ISO Range", "value": "100-51200" },
+        { "label": "Autofocus Points", "value": "693" },
+        { "label": "Burst Speed", "value": "10 fps" },
+        { "label": "Display", "value": "3.2' Tilting Touchscreen" }
+      ]
+    }
+  ],
+
+  "media": {
+    "mainImage": "/data/products_photo/camera.jfif",
+    "gallery": [
+      "/images/products/premium-wireless-headphones/main.jpg"
+    ]
+  },
+  "availability": {
+    "inStock": true
+  }
+},
+
+{
+  "id": "professional-laptop-pro",
+  "category": {
+    "breadcrumbs": ["Products", "Computers", "Professional Laptop Pro"],
+      "main": "Computers"
+  },
+  "name": "Professional Laptop Pro",
+  "rating": {
+    "value": 4.8,
+    "reviewsCount": 918
+  },
+  "price": {
+    "current": 1899.99,
+    "currency": "USD",
+    "formatted": "$1899.99",
+    "shipping": "Free shipping"
+  },
+  "highlights": {
+    "batteryLife": "40 hours",
+    "connectivity": "Bluetooth 5.3",
+    "noiseCancellation": "Active ANC"
+  },
+  "description": "Powerful performance meets sleek design in this professional laptop. Equipped with the latest processor, stunning display, and all-day battery life. Ideal for creative professionals and power users.",
+  "quantity": {
+    "default": 1,
+    "min": 1,
+    "step": 1
+  },
+  "cta": {
+    "addToCartText": "Add to Cart"
+  },
+  "sections": [
+    {
+      "title": "Technical Specifications",
+      "type": "accordion",
+      "expanded": false,
+      "content": [
+        { "label": "Processor", "value": "Intel Core i9" },
+        { "label": "RAM", "value": "32GB DDR5" },
+        { "label": "Storage", "value": "1TB SSD" },
+        { "label": "Display", "value": "15.6' 4K OLED" },
+        { "label": "Graphics", "value": "NVIDIA RTX 4060" },
+        { "label": "Battery", "value": "12 hours" }
+      ]
+    }
+  ],
+
+  "media": {
+    "mainImage": "/data/products_photo/pc.jfif",
+    "gallery": [
+      "/images/products/premium-wireless-headphones/main.jpg"
+    ]
+  },
+  "availability": {
+    "inStock": true
+  }
+},
+
+{
+  "id": "smart-fitness-watch-ultra",
+  "category": {
+    "breadcrumbs": ["Products", "Wearables", "Smart Fitness Watch Ultra"],
+      "main": "Wearables"
+  },
+  "name": "Smart Fitness Watch Ultra",
+  "rating": {
+    "value": 3.3,
+    "reviewsCount": 93
+  },
+  "price": {
+    "current": 449.99,
+    "currency": "USD",
+    "formatted": "$449.99",
+    "shipping": "Free shipping"
+  },
+  "highlights": {
+    "batteryLife": "40 hours",
+    "connectivity": "Bluetooth 5.3",
+    "noiseCancellation": "Active ANC"
+  },
+  "description": "Track your fitness goals with precision and style. Features advanced health monitoring, GPS tracking, and a vibrant always-on display. Water-resistant and built for active lifestyles.",
+  "quantity": {
+    "default": 1,
+    "min": 1,
+    "step": 1
+  },
+  "cta": {
+    "addToCartText": "Add to Cart"
+  },
+  "sections": [
+    {
+      "title": "Technical Specifications",
+      "type": "accordion",
+      "expanded": false,
+      "content": [
+        { "label": "Display", "value": "1.9' AMOLED" },
+        { "label": "Battery Life", "value": "7 days" },
+        { "label": "Water Resistance", "value": "50m" },
+        { "label": "GPS", "value": "Built-in" },
+        { "label": "Health Sensors", "value": "Heart Rate, SpO2, ECG" },
+        { "label": "Compatibility", "value": "iOS & Android" }
+      ]
+    }
+  ],
+
+  "media": {
+    "mainImage": "/data/products_photo/smart-watch.jfif",
+    "gallery": [
+      "/images/products/premium-wireless-headphones/main.jpg"
+    ]
+  },
+  "availability": {
+    "inStock": true
+  }
+},
+
+{
+  "id": "ultra-thin-tablet-pro",
+  "category": {
+    "breadcrumbs": ["Products", "Tablets", "Ultra-Thin Tablet Pro"],
+      "main": "Tablets"
+  },
+  "name": "Ultra-Thin Tablet Pro",
+  "rating": {
+    "value": 4.0,
+    "reviewsCount": 338
+  },
+  "price": {
+    "current": 799.99,
+    "currency": "USD",
+    "formatted": "$799.99",
+    "shipping": "Free shipping"
+  },
+  "highlights": {
+    "batteryLife": "40 hours",
+    "connectivity": "Bluetooth 5.3",
+    "noiseCancellation": "Active ANC"
+  },
+  "description": "Experience productivity and entertainment on a stunning display. This ultra-thin tablet features powerful performance, all-day battery, and support for stylus input. Perfect for work and play.",
+  "quantity": {
+    "default": 1,
+    "min": 1,
+    "step": 1
+  },
+  "cta": {
+    "addToCartText": "Add to Cart"
+  },
+  "sections": [
+    {
+      "title": "Technical Specifications",
+      "type": "accordion",
+      "expanded": false,
+      "content": [
+        { "label": "Display", "value": "12.9' Liquid Retina" },
+        { "label": "Processor", "value": "M2 Chip" },
+        { "label": "Storage", "value": "256GB" },
+        { "label": "RAM", "value": "8GB" },
+        { "label": "Battery", "value": "10 hours" },
+        { "label": "Stylus Support", "value": "Stylus Support" }
+      ]
+    }
+  ],
+
+  "media": {
+    "mainImage": "/data/products_photo/tablet.jfif",
+    "gallery": [
+      "/images/products/premium-wireless-headphones/main.jpg"
+    ]
+  },
+  "availability": {
+    "inStock": true
+  }
+}
+]

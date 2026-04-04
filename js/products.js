@@ -1,134 +1,224 @@
-fetch('data/headphone.json')
-    .then(res => res.json())
-    .then(product => {
-        document.getElementById('product-title').textContent = product.name;
+let productData = null;
 
-        document.getElementById('breadcrumbs').innerHTML =
-            product.category.breadcrumbs
-                .map((item, index, arr) => {
-                    const isLast = index === arr.length - 1;
-                    return isLast
-                        ? `<span class="breadcrumb-current">${item}</span>`
-                        : `<span class="breadcrumb-link">${item}</span>`;
-                })
-                .join('<span class="breadcrumb-separator"> › </span>');
+/* =========================
+   INIT
+========================= */
+document.addEventListener("DOMContentLoaded", initProductPage);
 
-const mainImage = document.getElementById('main-image');
-mainImage.src = product.media.mainImage;
-const miniImage = document.getElementById('mini-images');
-let galleryHtml =''
-product.media.gallery.forEach((imgUrl, index) => {
-    const activeClass = index === 0 ? 'active' : '';
-    galleryHtml +=`<img class="mini-image ${activeClass}" src="${imgUrl}" onclick="updatePhoto(this)">`;
-});
-miniImage.innerHTML = galleryHtml;
-        document.getElementById('product-rating_value').innerHTML = `(${product.rating.value})`;
-        createStars(product.rating.value);
-        document.getElementById('product-rating_reviewsCount').innerText=`Based on ${product.rating.reviewsCount} reviews`;
-        document.getElementById('product-priceCount').innerHTML = product.price.formatted;
-        document.getElementById("product-price_shipping").innerHTML = product.price.shipping;
-        const highlights = product.highlights;
-        let htmlContent = '<ul>';
-        for (const [key, value] of Object.entries(highlights)) {
+function initProductPage() {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
 
-            const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+    if (!id) {
+        document.body.innerHTML = "<h2>No product id</h2>";
+        return;
+    }
 
-            htmlContent += `<li><strong>${label}:</strong> ${value}</li>`;
-        }
-        htmlContent += '</ul>';
-        document.getElementById('product-highlights').innerHTML = htmlContent;
-        document.getElementById('product-description_text').innerHTML = product.description;
+    fetch("/data/products.json")
+        .then(res => res.json())
+        .then(products => {
 
-        const specsSection = product.sections.find(s => s.title === "Technical Specifications");
+            const product = products.find(p => p.id === id);
 
-        if (specsSection) {
+            if (!product) {
+                document.body.innerHTML = "<h2>Product not found</h2>";
+                return;
+            }
 
-            document.getElementById('accordion-title').innerText = specsSection.title;
+            productData = product;
 
+            renderProduct(product);
+            initAccordion(product);
+            initQuantity();
+        })
+        .catch(err => {
+            console.error("Error loading product:", err);
+            document.body.innerHTML = "<h2>Loading error</h2>";
+        });
+}
 
-            let specsHtml = '';
-            specsSection.content.forEach(item => {
-                specsHtml += `
+/* =========================
+   MAIN RENDER
+========================= */
+function renderProduct(product) {
+
+    document.getElementById("product-title").textContent = product.name;
+
+    /* breadcrumbs */
+    document.getElementById("breadcrumbs").innerHTML =
+        product.category.breadcrumbs
+            .map((item, index, arr) => {
+                const isLast = index === arr.length - 1;
+
+                return isLast
+                    ? `<span class="breadcrumb-current">${item}</span>`
+                    : `<span class="breadcrumb-link">${item}</span>`;
+            })
+            .join(`<span class="breadcrumb-separator"> › </span>`);
+
+    /* main image */
+    document.getElementById("main-image").src = product.media.mainImage;
+
+    /* gallery */
+    const miniImage = document.getElementById("mini-images");
+
+    miniImage.innerHTML = product.media.gallery
+        .map((imgUrl, index) => {
+            const activeClass = index === 0 ? "active" : "";
+            return `<img class="mini-image ${activeClass}" src="${imgUrl}" onclick="updatePhoto(this)">`;
+        })
+        .join("");
+
+    /* rating */
+    document.getElementById("product-rating_value").innerHTML =
+        `(${product.rating.value})`;
+
+    createStars(product.rating.value);
+
+    document.getElementById("product-rating_reviewsCount").innerText =
+        `Based on ${product.rating.reviewsCount} reviews`;
+
+    /* price */
+    document.getElementById("product-priceCount").innerHTML =
+        product.price.formatted;
+
+    document.getElementById("product-price_shipping").innerHTML =
+        product.price.shipping;
+
+    /* highlights */
+    let htmlContent = "<ul>";
+
+    for (const [key, value] of Object.entries(product.highlights)) {
+        const label = key
+            .replace(/([A-Z])/g, " $1")
+            .replace(/^./, str => str.toUpperCase());
+
+        htmlContent += `<li><strong>${label}:</strong> ${value}</li>`;
+    }
+
+    htmlContent += "</ul>";
+
+    document.getElementById("product-highlights").innerHTML = htmlContent;
+
+    /* description */
+    document.getElementById("product-description_text").innerHTML =
+        product.description;
+}
+
+/* =========================
+   ACCORDION
+========================= */
+function initAccordion(product) {
+
+    const specsSection = product.sections.find(
+        s => s.title === "Technical Specifications"
+    );
+
+    if (!specsSection) return;
+
+    document.getElementById("accordion-title").innerText =
+        specsSection.title;
+
+    const accordionContent = document.getElementById("accordion-content");
+
+    accordionContent.innerHTML = specsSection.content
+        .map(item => `
             <div class="spec-row">
                 <span class="spec-label">${item.label}</span>
                 <span class="spec-value">${item.value}</span>
             </div>
-        `;
-            });
-            document.getElementById('accordion-content').innerHTML = specsHtml;
-        }
+        `)
+        .join("");
 
+    const btn = document.getElementById("accordion-toggle");
 
-        const accordionBtn = document.getElementById('accordion-toggle');
-        const accordionContent = document.getElementById('accordion-content');
-
-        accordionBtn.addEventListener('click', () => {
-            accordionContent.classList.toggle('active');
-            // Поворот иконки (опционально)
-            accordionBtn.querySelector('.accordion-icon').classList.toggle('rotate');
-        });
+    btn.addEventListener("click", () => {
+        accordionContent.classList.toggle("active");
+        btn.querySelector(".accordion-icon").classList.toggle("rotate");
     });
-const minusBtn = document.getElementById('minus-btn');
-const plusBtn = document.getElementById('plus-btn');
-const qtyValue = document.getElementById('qty-value');
+}
 
-let currentQty = 1;
+/* =========================
+   QUANTITY
+========================= */
+function initQuantity() {
 
-plusBtn.addEventListener('click', () => {
-    currentQty++;
-    qtyValue.textContent = currentQty;
-});
+    let currentQty = 1;
 
-minusBtn.addEventListener('click', () => {
-    if (currentQty > 1) {
-        currentQty--;
+    const minusBtn = document.getElementById("minus-btn");
+    const plusBtn = document.getElementById("plus-btn");
+    const qtyValue = document.getElementById("qty-value");
+
+    if (!minusBtn || !plusBtn || !qtyValue) return;
+
+    plusBtn.addEventListener("click", () => {
+        currentQty++;
         qtyValue.textContent = currentQty;
-    }
-});
+    });
 
+    minusBtn.addEventListener("click", () => {
+        if (currentQty > 1) {
+            currentQty--;
+            qtyValue.textContent = currentQty;
+        }
+    });
+}
+
+/* =========================
+   STARS
+========================= */
 function createStars(rating, maxStars = 5) {
-    const ratingEl = document.getElementById('product-rating_stars');
-    ratingEl.innerHTML = '';
+
+    const ratingEl = document.getElementById("product-rating_stars");
+    if (!ratingEl) return;
+
+    ratingEl.innerHTML = "";
 
     for (let i = 1; i <= maxStars; i++) {
-        const star = document.createElement('span');
+
+        const star = document.createElement("span");
 
         if (i <= Math.floor(rating)) {
-            star.textContent = '★';
-            star.className = 'star full';
+            star.textContent = "★";
+            star.className = "star full";
         } else if (i - rating <= 0.5 && i - rating > 0) {
-            star.textContent = '★';
-            star.className = 'star half';
+            star.textContent = "★";
+            star.className = "star half";
         } else {
-            star.textContent = '★';
-            star.className = 'star empty';
+            star.textContent = "★";
+            star.className = "star empty";
         }
 
         ratingEl.appendChild(star);
     }
 }
+
+/* =========================
+   GALLERY
+========================= */
 function updatePhoto(element) {
 
-    if (element.classList.contains('active')) return;
-    const mainImg = document.getElementById('main-image');
-    mainImg.src = element.src;
-    document.querySelectorAll('.mini-image').forEach(img => {
-        img.classList.remove('active');
-    });
-    element.classList.add('active');
+    if (element.classList.contains("active")) return;
+
+    document.getElementById("main-image").src = element.src;
+
+    document.querySelectorAll(".mini-image")
+        .forEach(img => img.classList.remove("active"));
+
+    element.classList.add("active");
 }
 
 function changeSlide(direction) {
-    const thumbnails = document.querySelectorAll('.mini-image');
+
+    const thumbnails = document.querySelectorAll(".mini-image");
+
     let currentIndex = 0;
 
-
     thumbnails.forEach((img, index) => {
-        if (img.classList.contains('active')) {
+        if (img.classList.contains("active")) {
             currentIndex = index;
         }
     });
-
 
     let newIndex = currentIndex + direction;
 
@@ -137,4 +227,3 @@ function changeSlide(direction) {
 
     updatePhoto(thumbnails[newIndex]);
 }
-
