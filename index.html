@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com" rel="stylesheet">
+<link href="https://googleapis.com" rel="stylesheet">
 <title>Document</title>
 </head>
 
@@ -101,11 +102,25 @@
         <h4>Discover our curated collection of high-quality tech products</h4>
     </div>
 
+    <div class="sort-section">
+        <p id="products-count"></p>
+
+        <div class="sort-list">
+            <label for="sort-select">Sort by:</label>
+            <select id="sort-select" class="custom-select">
+                <option value="az">Name(A - Z)</option>
+                <option value="za">Name(Z - A)</option>
+                <option value="price-low">Price (Low to High)</option>
+                <option value="price-high">Price (High to Low)</option>
+            </select>
+        </div>
+    </div>
+
     <div class="main-content">
         <div class="filter-bar">
             <div class="filter-header">
                 <img src="data/filter.svg">
-                <h2>Filters</h2>
+                <h3>Filters</h3>
             </div>
 
             <div class="filter-section">
@@ -119,6 +134,11 @@
                 <label class="checkbox-container">
                     <input type="checkbox"> 3+ Stars
                 </label>
+            </div>
+
+            <div class="filter-footer">
+                <h3>Price Range</h3>
+                <input type="range" id="volume" name="volume" min="0" max="11" value="5">
             </div>
         </div>
         <div id="products-list" class="products-grid"></div>
@@ -174,7 +194,19 @@
     
 </section>
 <section id="deals" class="page-section" style="display:none">
-    <h1>DEALS</h1>
+    <div class="cat-info">
+        <p>Special Deals</p>
+        <h4>Limited time offers on our best products - Don't miss out!</h4>
+    </div>
+    <div class="deal-info">
+        <p>Flash Sale Event</p>
+        <h4>Save up to 30% on selected items</h4>
+    </div>
+
+    <div class="deal-footer">
+        <p>Want to see more products?</p>
+        <button>Browse All Products</button>
+    </div>
 </section>
 </main>
 

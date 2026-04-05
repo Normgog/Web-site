@@ -1,3 +1,5 @@
+let allProducts = [];
+
 function showSection(id) {
   if (!id) id = "products";
 
@@ -42,16 +44,13 @@ function setupNavigation() {
         showSection(id);
         window.location.hash = id;
       } else {
-        window.location.href = `./index.html#${id}`;
+        window.location.href = `/index.html#${id}`;
       }
     });
   });
 }
 
-/* =========================
-   HEADER / FOOTER
-========================= */
-fetch("./header.html")
+fetch("/header.html")
   .then(res => res.text())
   .then(data => {
     const header = document.getElementById("header");
@@ -68,7 +67,7 @@ fetch("./header.html")
     }
   });
 
-fetch("./footer.html")
+fetch("/footer.html")
   .then(res => res.text())
   .then(data => {
     const footer = document.getElementById("footer");
@@ -84,12 +83,8 @@ window.addEventListener("hashchange", () => {
   }
 });
 
-/* =========================
-   STARS
-========================= */
 function renderStars(rating) {
   const maxStars = 5;
-
   let starsHTML = "";
 
   for (let i = 1; i <= maxStars; i++) {
@@ -112,54 +107,91 @@ function renderStars(rating) {
   return starsHTML;
 }
 
-/* =========================
-   PRODUCTS LIST
-========================= */
 function loadProducts() {
-  fetch("./data/products.json")
+  fetch("/data/products.json")
     .then(res => res.json())
     .then(products => {
-      const container = document.getElementById("products-list");
+      allProducts = products;
 
-      if (!container) return;
-
-      container.innerHTML = "";
-
-      products.forEach(product => {
-        const card = document.createElement("div");
-        card.classList.add("product-card");
-
-        card.innerHTML = `
-          <img src="${product.media.mainImage}" alt="${product.name}">
-          <h3>${product.name}</h3>
-
-          <p class="rating">
-            <span class="stars">
-              ${renderStars(product.rating.value)}
-            </span>
-            <span class="reviews">(${product.rating.reviewsCount})</span>
-          </p>
-
-          <div class="price-row">
-            <p class="price">${product.price.formatted}</p>
-            <p class="category">${product.category.main}</p>
-          </div>
-        `;
-
-
-        card.addEventListener("click", () => {
-          window.location.href = `./cart.html?id=${product.id}`;
-        });
-
-        container.appendChild(card);
-      });
+      updateProductsCount(products);
+      renderProducts(products);
+      initSort();
     })
     .catch(err => console.error("Ошибка загрузки товаров:", err));
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  loadProducts();
-});
+function updateProductsCount(products) {
+  const el = document.getElementById("products-count");
+  if (!el) return;
+
+  el.textContent = `${products.length} products`;
+}
+
+function renderProducts(products) {
+  const container = document.getElementById("products-list");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  products.forEach(product => {
+    const card = document.createElement("div");
+    card.classList.add("product-card");
+
+    card.innerHTML = `
+      <img src="${product.media.mainImage}" alt="${product.name}">
+      <h3>${product.name}</h3>
+
+      <p class="rating">
+        <span class="stars">
+          ${renderStars(product.rating.value)}
+        </span>
+        <span class="reviews">(${product.rating.reviewsCount})</span>
+      </p>
+
+      <div class="price-row">
+        <p class="price">${product.price.formatted}</p>
+        <p class="category">${product.category.main}</p>
+      </div>
+    `;
+
+    card.addEventListener("click", () => {
+      window.location.href = `/cart.html?id=${product.id}`;
+    });
+
+    container.appendChild(card);
+  });
+}
+
+function initSort() {
+  const select = document.getElementById("sort-select");
+  if (!select) return;
+
+  select.addEventListener("change", () => {
+    const value = select.value;
+
+    let sorted = [...allProducts];
+
+    switch (value) {
+      case "az":
+        sorted.sort((a, b) => a.name.localeCompare(b.name));
+        break;
+
+      case "za":
+        sorted.sort((a, b) => b.name.localeCompare(a.name));
+        break;
+
+      case "price-low":
+        sorted.sort((a, b) => a.price.current - b.price.current);
+        break;
+
+      case "price-high":
+        sorted.sort((a, b) => b.price.current - a.price.current);
+        break;
+    }
+
+    renderProducts(sorted);
+  });
+}
 
 function getCart() {
   return JSON.parse(localStorage.getItem("cart")) || [];
@@ -183,3 +215,7 @@ function updateCartBadge() {
     badge.classList.add("hidden");
   }
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadProducts();
+});

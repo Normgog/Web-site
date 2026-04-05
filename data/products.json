@@ -70,13 +70,16 @@
     "media": {
       "mainImage": "/data/products_photo/headphones.jfif",
       "gallery": [
-        "/data/products_photo/headphones.jfif"
+        "/data/products_photo/headphones.jfif",
+        "/data/products_photo/pc.jfif",
+        "/data/products_photo/pc.jfif"
       ]
     },
     "availability": {
       "inStock": true
     }
   },
+
   {
     "id": "portable-bluetooth-speaker",
     "category": {
@@ -148,7 +151,9 @@
     "media": {
       "mainImage": "/data/products_photo/speaker.jfif",
       "gallery": [
-        "/images/products/premium-wireless-headphones/main.jpg"
+        "/data/products_photo/speaker.jfif",
+        "/data/products_photo/pc.jfif",
+        "/data/products_photo/pc.jfif"
       ]
     },
     "availability": {
@@ -226,7 +231,9 @@
     "media": {
       "mainImage": "/data/products_photo/camera.jfif",
       "gallery": [
-        "/images/products/premium-wireless-headphones/main.jpg"
+        "/data/products_photo/camera.jfif",
+        "/data/products_photo/pc.jfif",
+        "/data/products_photo/pc.jfif"
       ]
     },
     "availability": {
@@ -304,7 +311,9 @@
     "media": {
       "mainImage": "/data/products_photo/pc.jfif",
       "gallery": [
-        "/images/products/premium-wireless-headphones/main.jpg"
+        "/data/products_photo/pc.jfif",
+        "/data/products_photo/pc.jfif",
+        "/data/products_photo/pc.jfif"
       ]
     },
     "availability": {
@@ -382,7 +391,9 @@
     "media": {
       "mainImage": "/data/products_photo/smart-watch.jfif",
       "gallery": [
-        "/images/products/premium-wireless-headphones/main.jpg"
+        "/data/products_photo/smart-watch.jfif",
+        "/data/products_photo/pc.jfif",
+        "/data/products_photo/pc.jfif"
       ]
     },
     "availability": {
@@ -460,7 +471,9 @@
     "media": {
       "mainImage": "/data/products_photo/tablet.jfif",
       "gallery": [
-        "/images/products/premium-wireless-headphones/main.jpg"
+        "/data/products_photo/tablet.jfif",
+        "/data/products_photo/pc.jfif",
+        "/data/products_photo/pc.jfif"
       ]
     },
     "availability": {
