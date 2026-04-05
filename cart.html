@@ -1,76 +1,79 @@
 <!doctype html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Document</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/product.css">
 </head>
+
 <body>
-<div id="header"></div>
-<main>
-    <div class="product">
-        <nav id="breadcrumbs"></nav>
-        <div class="product-page">
-            <div class="product-image">
-                <div class="main-image">
-                    <img id="main-image" src="data/products_photo/headphones.jfif" alt="Image product">
-                    <button class="nav-btn prev" onclick="changeSlide(-1)">&#10094;</button>
-                    <button class="nav-btn next" onclick="changeSlide(1)">&#10095;</button>
-                </div>
-                <div class="mini-images" id="mini-images"></div>
-
-            </div>
-            <div class="product-info">
-                <h1 id="product-title"></h1>
-                <div class="product-rating">
-                    <p id="product-rating_stars"></p>
-                    <p id="product-rating_value"></p>
-                </div>
-                <p id="product-rating_reviewsCount"></p>
-                <div class="product-price">
-                    <p id="product-priceCount"></p>
-                    <p id="product-price_shipping"></p>
-                </div>
-                <div class="product-highlights">
-                    <p id="product-keyHighlights">Key Highlights</p>
-                    <p id="product-highlights"></p>
-                </div>
-                <div class="product-description">
-                    <p id="product-description">Description</p>
-                    <p id="product-description_text"></p>
-                </div>
-                <div class="product-quantity-selector">
-                    <p class="quantity-label">Quantity</p>
-                    <div class="quantity-controls">
-                        <button type="button" class="qty-btn" id="minus-btn">−</button>
-                        <span id="qty-value">1</span>
-                        <button type="button" class="qty-btn" id="plus-btn">+</button>
+    <div id="header"></div>
+    <main>
+        <div class="product">
+            <nav id="breadcrumbs"></nav>
+            <div class="product-page">
+                <div class="product-image">
+                    <div class="main-image">
+                        <img id="main-image" src="data/products_photo/headphones.jfif" alt="Image product">
+                        <button class="nav-btn prev" onclick="changeSlide(-1)">&#10094;</button>
+                        <button class="nav-btn next" onclick="changeSlide(1)">&#10095;</button>
                     </div>
-                    <button class="add-to-cart-btn">
-                        <img src="data/shopping-cart.svg" alt="cart">
-                        Add to Cart
-                    </button>
-                </div>
-                <div class="product-specs-accordion">
-                    <button class="accordion-header" id="accordion-toggle">
-                        <span id="accordion-title">Technical Specifications</span>
-                        <span class="accordion-icon">▼</span>
-                    </button>
+                    <div class="mini-images" id="mini-images"></div>
 
-                    <div class="accordion-content" id="accordion-content"></div>
+                </div>
+                <div class="product-info">
+                    <h1 id="product-title"></h1>
+                    <div class="product-rating">
+                        <p id="product-rating_stars"></p>
+                        <p id="product-rating_value"></p>
+                    </div>
+                    <p id="product-rating_reviewsCount"></p>
+                    <div class="product-price">
+                        <p id="product-priceCount"></p>
+                        <p id="product-price_shipping"></p>
+                    </div>
+                    <div class="product-highlights">
+                        <p id="product-keyHighlights">Key Highlights</p>
+                        <p id="product-highlights"></p>
+                    </div>
+                    <div class="product-description">
+                        <p id="product-description">Description</p>
+                        <p id="product-description_text"></p>
+                    </div>
+                    <div class="product-quantity-selector">
+                        <p class="quantity-label">Quantity</p>
+                        <div class="quantity-controls">
+                            <button type="button" class="qty-btn" id="minus-btn">−</button>
+                            <span id="qty-value">1</span>
+                            <button type="button" class="qty-btn" id="plus-btn">+</button>
+                        </div>
+                        <button class="add-to-cart-btn">
+                            <img src="data/shopping-cart.svg" alt="cart">
+                            Add to Cart
+                        </button>
+                    </div>
+                    <div class="product-specs-accordion">
+                        <button class="accordion-header" id="accordion-toggle">
+                            <span id="accordion-title">Technical Specifications</span>
+                            <span class="accordion-icon">▼</span>
+                        </button>
+
+                        <div class="accordion-content" id="accordion-content"></div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</main>
+    </main>
 
-<div id="footer"></div>
-<script src="js/products.js"></script>
-<script src="js/main.js"></script>
+    <div id="footer"></div>
+    <script src="./js/products.js"></script>
+    <script src="./js/main.js"></script>
 
 </body>
+
 </html>

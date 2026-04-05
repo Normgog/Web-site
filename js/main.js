@@ -42,7 +42,7 @@ function setupNavigation() {
         showSection(id);
         window.location.hash = id;
       } else {
-        window.location.href = `/index.html#${id}`;
+        window.location.href = `./index.html#${id}`;
       }
     });
   });
@@ -51,7 +51,7 @@ function setupNavigation() {
 /* =========================
    HEADER / FOOTER
 ========================= */
-fetch("/header.html")
+fetch("./header.html")
   .then(res => res.text())
   .then(data => {
     const header = document.getElementById("header");
@@ -67,7 +67,7 @@ fetch("/header.html")
     }
   });
 
-fetch("/footer.html")
+fetch("./footer.html")
   .then(res => res.text())
   .then(data => {
     const footer = document.getElementById("footer");
@@ -115,7 +115,7 @@ function renderStars(rating) {
    PRODUCTS LIST
 ========================= */
 function loadProducts() {
-  fetch("/data/products.json")
+  fetch("./data/products.json")
     .then(res => res.json())
     .then(products => {
       const container = document.getElementById("products-list");
@@ -145,12 +145,9 @@ function loadProducts() {
           </div>
         `;
 
-        /* =========================
-           🔥 ВОТ ИЗМЕНЕНИЕ
-           ПЕРЕХОД НА cart.html
-        ========================= */
+
         card.addEventListener("click", () => {
-          window.location.href = `/cart.html?id=${product.id}`;
+          window.location.href = `./cart.html?id=${product.id}`;
         });
 
         container.appendChild(card);
