@@ -60,6 +60,7 @@ fetch("./header.html")
     header.innerHTML = data;
 
     setupNavigation();
+    updateCartBadge();
 
     if (isIndexPage()) {
       const currentHash = window.location.hash.replace("#", "");
@@ -159,3 +160,26 @@ function loadProducts() {
 document.addEventListener("DOMContentLoaded", () => {
   loadProducts();
 });
+
+function getCart() {
+  return JSON.parse(localStorage.getItem("cart")) || [];
+}
+
+function getCartCount() {
+  return getCart().reduce((sum, item) => sum + item.qty, 0);
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById("cart-badge");
+  if (!badge) return;
+
+  const count = getCartCount();
+
+  if (count > 0) {
+    badge.textContent = count;
+    badge.classList.remove("hidden");
+  } else {
+    badge.textContent = "0";
+    badge.classList.add("hidden");
+  }
+}
