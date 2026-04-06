@@ -1,8 +1,8 @@
 let allProducts = [];
 
-function showSection(id) {
-  if (!id) id = "products";
+/* ================= NAVIGATION ================= */
 
+function showSection(id = "products") {
   const sections = document.querySelectorAll(".page-section");
   let found = false;
 
@@ -32,9 +32,7 @@ function isIndexPage() {
 }
 
 function setupNavigation() {
-  const links = document.querySelectorAll(".nav a");
-
-  links.forEach(link => {
+  document.querySelectorAll(".nav a").forEach(link => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
 
@@ -50,53 +48,50 @@ function setupNavigation() {
   });
 }
 
+/* ================= HEADER / FOOTER ================= */
+
 fetch("/header.html")
   .then(res => res.text())
-  .then(data => {
+  .then(html => {
     const header = document.getElementById("header");
     if (!header) return;
 
-    header.innerHTML = data;
+    header.innerHTML = html;
 
     setupNavigation();
     updateCartBadge();
 
     if (isIndexPage()) {
-      const currentHash = window.location.hash.replace("#", "");
-      showSection(currentHash);
+      showSection(window.location.hash.replace("#", ""));
     }
   });
 
 fetch("/footer.html")
   .then(res => res.text())
-  .then(data => {
+  .then(html => {
     const footer = document.getElementById("footer");
-    if (!footer) return;
-
-    footer.innerHTML = data;
+    if (footer) footer.innerHTML = html;
   });
 
 window.addEventListener("hashchange", () => {
   if (isIndexPage()) {
-    const id = window.location.hash.replace("#", "");
-    showSection(id);
+    showSection(window.location.hash.replace("#", ""));
   }
 });
 
-function renderStars(rating) {
-  const maxStars = 5;
-  let starsHTML = "";
+/* ================= STARS ================= */
 
-  for (let i = 1; i <= maxStars; i++) {
+function renderStars(rating) {
+  const max = 5;
+  let html = "";
+
+  for (let i = 1; i <= max; i++) {
     let fill = 0;
 
-    if (rating >= i) {
-      fill = 100;
-    } else if (rating > i - 1) {
-      fill = (rating - (i - 1)) * 100;
-    }
+    if (rating >= i) fill = 100;
+    else if (rating > i - 1) fill = (rating - (i - 1)) * 100;
 
-    starsHTML += `
+    html += `
       <span class="star">
         <span class="star-fill" style="width:${fill}%">★</span>
         <span class="star-empty">★</span>
@@ -104,8 +99,10 @@ function renderStars(rating) {
     `;
   }
 
-  return starsHTML;
+  return html;
 }
+
+/* ================= PRODUCTS ================= */
 
 function loadProducts() {
   fetch("/data/products.json")
@@ -114,7 +111,10 @@ function loadProducts() {
       allProducts = products;
 
       updateProductsCount(products);
+
       renderProducts(products);
+      renderDeals(products);
+
       initSort();
     })
     .catch(err => console.error("Ошибка загрузки товаров:", err));
@@ -122,56 +122,75 @@ function loadProducts() {
 
 function updateProductsCount(products) {
   const el = document.getElementById("products-count");
-  if (!el) return;
-
-  el.textContent = `${products.length} products`;
+  if (el) el.textContent = `${products.length} products`;
 }
 
-function renderProducts(products) {
-  const container = document.getElementById("products-list");
+/* ================= PRODUCT CARD ================= */
+
+function createProductCard(product, options = {}) {
+  const card = document.createElement("div");
+  card.classList.add("product-card");
+
+  const badge = options.sale
+    ? `<div class="badge-sale">SALE 20%</div>`
+    : "";
+
+  card.innerHTML = `
+    ${badge}
+
+    <img src="${product.media.mainImage}" alt="${product.name}">
+    <h3>${product.name}</h3>
+
+    <p class="rating">
+      <span class="stars">${renderStars(product.rating.value)}</span>
+      <span class="reviews">(${product.rating.reviewsCount})</span>
+    </p>
+
+    <div class="price-row">
+      <p class="price">${product.price.formatted}</p>
+      <p class="category">${product.category.main}</p>
+    </div>
+  `;
+
+  card.addEventListener("click", () => {
+    window.location.href = `/cart.html?id=${product.id}`;
+  });
+
+  return card;
+}
+
+/* ================= RENDER ================= */
+
+function renderList(products, containerId, options = {}) {
+  const container = document.getElementById(containerId);
   if (!container) return;
 
   container.innerHTML = "";
 
   products.forEach(product => {
-    const card = document.createElement("div");
-    card.classList.add("product-card");
-
-    card.innerHTML = `
-      <img src="${product.media.mainImage}" alt="${product.name}">
-      <h3>${product.name}</h3>
-
-      <p class="rating">
-        <span class="stars">
-          ${renderStars(product.rating.value)}
-        </span>
-        <span class="reviews">(${product.rating.reviewsCount})</span>
-      </p>
-
-      <div class="price-row">
-        <p class="price">${product.price.formatted}</p>
-        <p class="category">${product.category.main}</p>
-      </div>
-    `;
-
-    card.addEventListener("click", () => {
-      window.location.href = `/cart.html?id=${product.id}`;
-    });
-
-    container.appendChild(card);
+    container.appendChild(createProductCard(product, options));
   });
 }
+
+function renderProducts(products) {
+  renderList(products, "products-list");
+}
+
+function renderDeals(products) {
+  const deals = products.slice(0, 4);
+  renderList(deals, "deals-list", { sale: true });
+}
+
+/* ================= SORT ================= */
 
 function initSort() {
   const select = document.getElementById("sort-select");
   if (!select) return;
 
   select.addEventListener("change", () => {
-    const value = select.value;
-
     let sorted = [...allProducts];
 
-    switch (value) {
+    switch (select.value) {
       case "az":
         sorted.sort((a, b) => a.name.localeCompare(b.name));
         break;
@@ -193,6 +212,8 @@ function initSort() {
   });
 }
 
+/* ================= CART ================= */
+
 function getCart() {
   return JSON.parse(localStorage.getItem("cart")) || [];
 }
@@ -207,15 +228,10 @@ function updateCartBadge() {
 
   const count = getCartCount();
 
-  if (count > 0) {
-    badge.textContent = count;
-    badge.classList.remove("hidden");
-  } else {
-    badge.textContent = "0";
-    badge.classList.add("hidden");
-  }
+  badge.textContent = count;
+  badge.classList.toggle("hidden", count === 0);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  loadProducts();
-});
+/* ================= INIT ================= */
+
+document.addEventListener("DOMContentLoaded", loadProducts);

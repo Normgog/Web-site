@@ -95,7 +95,6 @@
 
 
 </section>
-
 <section id="products" class="page-section">
     <div class="cat-info">
         <p>Premium Electronics</p>
@@ -138,7 +137,14 @@
 
             <div class="filter-footer">
                 <h3>Price Range</h3>
-                <input type="range" id="volume" name="volume" min="0" max="11" value="5">
+                <div class="range-wrapper">
+                    <input type="range" id="minPrice" min="0" max="1000" value="100">
+                    <input type="range" id="maxPrice" min="0" max="1000" value="800">
+                </div>
+            </div>
+
+            <div class="clear-button">
+                <button>Clear All Filters</button>
             </div>
         </div>
         <div id="products-list" class="products-grid"></div>
@@ -195,17 +201,28 @@
 </section>
 <section id="deals" class="page-section" style="display:none">
     <div class="cat-info">
-        <p>Special Deals</p>
+        <div class="cat-header">
+            <img src="data/tag.svg">
+            <p>Special Deals</p>
+        </div>
         <h4>Limited time offers on our best products - Don't miss out!</h4>
     </div>
     <div class="deal-info">
-        <p>Flash Sale Event</p>
-        <h4>Save up to 30% on selected items</h4>
+        <div >
+            <p>Flash Sale Event</p>
+            <h4>Save up to 30% on selected items</h4>
+        </div>
+        <div class="deal-right">
+            <img src="data/clockD.svg">
+            <p>Ends in 2 days</p>
+        </div>
     </div>
+
+    <div id="deals-list" class="deals-grid"></div>
 
     <div class="deal-footer">
         <p>Want to see more products?</p>
-        <button>Browse All Products</button>
+        <a href="#products"><button>Browse All Products</button></a>
     </div>
 </section>
 </main>
