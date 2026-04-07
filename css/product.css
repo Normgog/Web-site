@@ -1,3 +1,7 @@
+.product {
+    padding-top: 32px;
+}
+
 #breadcrumbs {
     display: flex;
     gap: 8px;
@@ -7,8 +11,16 @@
     max-width: 1469px;
 }
 
+
+
 .breadcrumb-link {
     color: #777;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.breadcrumb-link:hover {
+    color: #111;
 }
 
 .breadcrumb-current {
@@ -325,4 +337,103 @@
 
 .add-to-cart-btn img {
     filter: brightness(0) invert(1);
+}
+
+.recommended-products {
+    max-width: 1469px;
+    margin: 48px auto 0;
+}
+
+.recommended-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 20px;
+}
+
+.recommended-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 474px));
+    gap: 24px;
+}
+
+.recommended-card {
+    display: block;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recommended-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.12);
+}
+
+.recommended-card img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+}
+
+.recommended-card-content {
+    padding: 16px;
+}
+
+.recommended-card-content h3 {
+    font-size: 18px;
+    color: #111827;
+    margin-bottom: 12px;
+}
+
+.recommended-rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.recommended-stars {
+    color: #f5b301;
+    letter-spacing: 2px;
+}
+
+.recommended-reviews {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.recommended-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.recommended-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: #2563eb;
+}
+
+.recommended-category {
+    font-size: 12px;
+    color: #6b7280;
+    letter-spacing: 0.04em;
+}
+
+@media (max-width: 1024px) {
+    .recommended-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .recommended-list {
+        grid-template-columns: 1fr;
+    }
 }

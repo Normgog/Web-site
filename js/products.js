@@ -28,6 +28,7 @@ function initProductPage() {
             productData = product;
 
             renderProduct(product);
+            renderRecommendations(product, products);
             initAccordion(product);
             initQuantity();
             initAddToCart(product);
@@ -51,6 +52,10 @@ function renderProduct(product) {
         product.category.breadcrumbs
             .map((item, index, arr) => {
                 const isLast = index === arr.length - 1;
+
+                if (index === 0) {
+                    return `<a class="breadcrumb-link breadcrumb-home" href="index.html#products">${item}</a>`;
+                }
 
                 return isLast
                     ? `<span class="breadcrumb-current">${item}</span>`
@@ -105,6 +110,37 @@ function renderProduct(product) {
     /* description */
     document.getElementById("product-description_text").innerHTML =
         product.description;
+}
+
+function renderRecommendations(product, products) {
+    const recommendationsList = document.getElementById("recommended-list");
+    if (!recommendationsList) return;
+
+    const getImagePath = path => path.startsWith("/") ? `.${path}` : path;
+
+    const recommendedIds = product.relatedProducts || [];
+    const recommendedProducts = recommendedIds
+        .map(id => products.find(item => item.id === id))
+        .filter(Boolean);
+
+    recommendationsList.innerHTML = recommendedProducts
+        .map(recommendedProduct => `
+            <a class="recommended-card" href="cart.html?id=${recommendedProduct.id}">
+                <img src="${getImagePath(recommendedProduct.media.mainImage)}" alt="${recommendedProduct.name}">
+                <div class="recommended-card-content">
+                    <h3>${recommendedProduct.name}</h3>
+                    <div class="recommended-rating">
+                        <span class="recommended-stars">★★★★★</span>
+                        <span class="recommended-reviews">(${recommendedProduct.rating.reviewsCount})</span>
+                    </div>
+                    <div class="recommended-meta">
+                        <p class="recommended-price">${recommendedProduct.price.formatted}</p>
+                        <p class="recommended-category">${recommendedProduct.category.main.toUpperCase()}</p>
+                    </div>
+                </div>
+            </a>
+        `)
+        .join("");
 }
 
 /* =========================

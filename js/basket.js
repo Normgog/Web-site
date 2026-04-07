@@ -1,10 +1,10 @@
 document.addEventListener("DOMContentLoaded", initBasketPage);
 
 const BASKET_TAX_RATE = 0.08;
-const PROMO_STORAGE_KEY = "cartPromoCode";
 const PROMO_CODES = {
   SAVE10: 0.10
 };
+let activePromoCode = "";
 
 function initBasketPage() {
   const basketPage = document.getElementById("basket-page");
@@ -26,6 +26,16 @@ function initBasketPage() {
   renderBasketPage();
 }
 
+window.addEventListener("pagehide", () => {
+  activePromoCode = "";
+});
+
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) {
+    renderBasketPage();
+  }
+});
+
 function getBasketCart() {
   return JSON.parse(localStorage.getItem("cart")) || [];
 }
@@ -35,18 +45,6 @@ function saveBasketCart(cart) {
 
   if (typeof updateCartBadge === "function") {
     updateCartBadge();
-  }
-}
-
-function getSavedPromoCode() {
-  return localStorage.getItem(PROMO_STORAGE_KEY) || "";
-}
-
-function savePromoCode(code) {
-  if (code) {
-    localStorage.setItem(PROMO_STORAGE_KEY, code);
-  } else {
-    localStorage.removeItem(PROMO_STORAGE_KEY);
   }
 }
 
@@ -157,7 +155,7 @@ function renderBasketPage() {
   if (!emptyCart || !basketLayout || !basketList) return;
 
   const cart = getBasketCart().filter(item => Number(item.qty) > 0);
-  const savedPromoCode = normalizePromoCode(getSavedPromoCode());
+  const savedPromoCode = normalizePromoCode(activePromoCode);
 
   if (promoInput) {
     promoInput.value = savedPromoCode;
@@ -243,7 +241,7 @@ function applyPromoCode() {
   const enteredCode = normalizePromoCode(promoInput.value);
 
   if (!enteredCode) {
-    savePromoCode("");
+    activePromoCode = "";
     renderBasketPage();
     setPromoMessage("Promo code removed.", "info");
     updatePromoUi(false);
@@ -257,7 +255,7 @@ function applyPromoCode() {
     return;
   }
 
-  savePromoCode(enteredCode);
+  activePromoCode = enteredCode;
   renderBasketPage();
 }
 
@@ -290,4 +288,3 @@ function handleBasketActions(event) {
   saveBasketCart(nextCart);
   renderBasketPage();
 }
-

@@ -42,7 +42,7 @@ function setupNavigation() {
         showSection(id);
         window.location.hash = id;
       } else {
-        window.location.href = `/index.html#${id}`;
+        window.location.href = `index.html#${id}`;
       }
     });
   });
@@ -153,7 +153,7 @@ function createProductCard(product, options = {}) {
   `;
 
   card.addEventListener("click", () => {
-    window.location.href = `/cart.html?id=${product.id}`;
+    window.location.href = `cart.html?id=${product.id}`;
   });
 
   return card;

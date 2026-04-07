@@ -77,7 +77,10 @@
     },
     "availability": {
       "inStock": true
-    }
+    },
+    "relatedProducts": [
+      "portable-bluetooth-speaker"
+    ]
   },
 
   {
@@ -158,7 +161,10 @@
     },
     "availability": {
       "inStock": true
-    }
+    },
+    "relatedProducts": [
+      "premium-wireless-headphones"
+    ]
   },
   {
     "id": "professional-dslr-camera",
@@ -238,7 +244,10 @@
     },
     "availability": {
       "inStock": true
-    }
+    },
+    "relatedProducts": [
+      "ultra-thin-tablet-pro"
+    ]
   },
   {
     "id": "professional-laptop-pro",
@@ -318,7 +327,10 @@
     },
     "availability": {
       "inStock": true
-    }
+    },
+    "relatedProducts": [
+      "smart-fitness-watch-ultra"
+    ]
   },
   {
     "id": "smart-fitness-watch-ultra",
@@ -398,7 +410,10 @@
     },
     "availability": {
       "inStock": true
-    }
+    },
+    "relatedProducts": [
+      "professional-laptop-pro"
+    ]
   },
   {
     "id": "ultra-thin-tablet-pro",
@@ -478,6 +493,9 @@
     },
     "availability": {
       "inStock": true
-    }
+    },
+    "relatedProducts": [
+      "professional-dslr-camera"
+    ]
   }
 ]

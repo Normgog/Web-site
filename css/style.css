@@ -95,17 +95,42 @@ p {
 
 .header-icons {
     display: flex;
-    gap: 15px;
+    align-items: center;
+    gap: 8px;
 }
 
-.header-icons button {
+.header-icons button,
+.cart-link {
+    width: 40px;
+    height: 40px;
     border: none;
-    background: none;
-    font-size: 18px;
+    border-radius: 50%;
+    background: transparent;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
 }
 
+.header-icons button:hover,
+.cart-link:hover {
+    background: #f3f4f6;
+}
 
+.header-icons button:focus-visible,
+.cart-link:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+.header-icons button img {
+    display: block;
+    width: 24px;
+    height: 24px;
+}
 
 .cart-icon-wrapper {
     position: relative;

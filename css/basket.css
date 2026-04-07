@@ -124,6 +124,7 @@
     gap: 16px;
     position: sticky;
     top: 100px;
+    margin-top: 56px;
 }
 
 .basket-card {
