@@ -1,5 +1,7 @@
 let allProducts = [];
 
+/* ================= NAVIGATION ================= */
+
 function showSection(id = "products") {
   const sections = document.querySelectorAll(".page-section");
   let found = false;
@@ -42,10 +44,20 @@ function setupNavigation() {
       } else {
         window.location.href = `index.html#${id}`;
       }
+
+      // 🔥 закрытие меню при клике (мобилка)
+      const nav = document.querySelector(".nav");
+      const burger = document.getElementById("burger-btn");
+
+      if (nav && burger) {
+        nav.classList.remove("open");
+        burger.classList.remove("active");
+      }
     });
   });
 }
 
+/* ================= HEADER / FOOTER ================= */
 
 fetch("/header.html")
   .then(res => res.text())
@@ -57,8 +69,18 @@ fetch("/header.html")
 
     setupNavigation();
     updateCartBadge();
-
     initFilter();
+
+    /* ================= BURGER ================= */
+    const burger = document.getElementById("burger-btn");
+    const nav = document.querySelector(".nav");
+
+    if (burger && nav) {
+      burger.addEventListener("click", () => {
+        burger.classList.toggle("active");
+        nav.classList.toggle("open");
+      });
+    }
 
     if (isIndexPage()) {
       showSection(window.location.hash.replace("#", ""));
@@ -78,6 +100,7 @@ window.addEventListener("hashchange", () => {
   }
 });
 
+/* ================= PRODUCTS ================= */
 
 function renderStars(rating) {
   const max = 5;
@@ -100,7 +123,6 @@ function renderStars(rating) {
   return html;
 }
 
-
 function loadProducts() {
   fetch("/data/products.json")
     .then(res => res.json())
@@ -108,10 +130,8 @@ function loadProducts() {
       allProducts = products;
 
       updateProductsCount(products);
-
       renderProducts(products);
       renderDeals(products);
-
       initSort();
     })
     .catch(err => console.error("Ошибка загрузки товаров:", err));
@@ -121,7 +141,6 @@ function updateProductsCount(products) {
   const el = document.getElementById("products-count");
   if (el) el.textContent = `${products.length} products`;
 }
-
 
 function createProductCard(product, options = {}) {
   const card = document.createElement("div");
@@ -154,7 +173,6 @@ function createProductCard(product, options = {}) {
   return card;
 }
 
-
 function renderList(products, containerId, options = {}) {
   const container = document.getElementById(containerId);
   if (!container) return;
@@ -175,6 +193,7 @@ function renderDeals(products) {
   renderList(deals, "deals-list", { sale: true });
 }
 
+/* ================= SORT ================= */
 
 function initSort() {
   const select = document.getElementById("sort-select");
@@ -205,6 +224,7 @@ function initSort() {
   });
 }
 
+/* ================= CART ================= */
 
 function getCart() {
   return JSON.parse(localStorage.getItem("cart")) || [];
@@ -223,6 +243,7 @@ function updateCartBadge() {
   badge.classList.toggle("hidden", count === 0);
 }
 
+/* ================= FILTER ================= */
 
 function initFilter() {
   const minRange = document.getElementById("minPrice");
@@ -236,6 +257,8 @@ function initFilter() {
   const checkboxes = document.querySelectorAll('.checkbox-container input');
   const clearBtn = document.querySelector(".clear-button button");
 
+  if (!minRange || !maxRange) return;
+
   function openFilter() {
     filterBar.classList.add("active");
     overlay.classList.add("active");
@@ -248,37 +271,39 @@ function initFilter() {
     document.body.style.overflow = "";
   }
 
-function updateRange() {
-  let min = parseInt(minRange.value);
-  let max = parseInt(maxRange.value);
+  function updateRange() {
+    let min = parseInt(minRange.value);
+    let max = parseInt(maxRange.value);
 
-  if (min > max - 50) {
-    minRange.value = max - 50;
-    min = max - 50;
+    if (min > max - 50) {
+      minRange.value = max - 50;
+      min = max - 50;
+    }
+
+    if (max < min + 50) {
+      maxRange.value = min + 50;
+      max = min + 50;
+    }
+
+    const percentMin = (min / minRange.max) * 100;
+    const percentMax = (max / maxRange.max) * 100;
+
+    const range = document.querySelector(".range-wrapper");
+
+    if (range) {
+      range.style.background = `
+        linear-gradient(
+          to right,
+          #e5e7eb 0%,
+          #e5e7eb ${percentMin}%,
+          #000 ${percentMin}%,
+          #000 ${percentMax}%,
+          #e5e7eb ${percentMax}%,
+          #e5e7eb 100%
+        )
+      `;
+    }
   }
-
-  if (max < min + 50) {
-    maxRange.value = min + 50;
-    max = min + 50;
-  }
-
-  const percentMin = (min / minRange.max) * 100;
-  const percentMax = (max / maxRange.max) * 100;
-
-  const range = document.querySelector(".range-wrapper");
-
-  range.style.background = `
-    linear-gradient(
-      to right,
-      #e5e7eb 0%,
-      #e5e7eb ${percentMin}%,
-      #000 ${percentMin}%,
-      #000 ${percentMax}%,
-      #e5e7eb ${percentMax}%,
-      #e5e7eb 100%
-    )
-  `;
-}
 
   function applyFilters() {
     let filtered = [...allProducts];
@@ -290,9 +315,9 @@ function updateRange() {
       p.price.current >= min && p.price.current <= max
     );
 
-    const r5 = checkboxes[0].checked;
-    const r4 = checkboxes[1].checked;
-    const r3 = checkboxes[2].checked;
+    const r5 = checkboxes[0]?.checked;
+    const r4 = checkboxes[1]?.checked;
+    const r3 = checkboxes[2]?.checked;
 
     filtered = filtered.filter(p => {
       const r = p.rating.value;
@@ -308,7 +333,6 @@ function updateRange() {
     renderProducts(filtered);
   }
 
-
   if (filterBtn) filterBtn.addEventListener("click", openFilter);
   if (overlay) overlay.addEventListener("click", closeFilter);
   if (closeBtn) closeBtn.addEventListener("click", closeFilter);
@@ -323,21 +347,20 @@ function updateRange() {
     applyFilters();
   });
 
-  checkboxes.forEach(cb => {
-    cb.addEventListener("change", applyFilters);
-  });
+  checkboxes.forEach(cb => cb.addEventListener("change", applyFilters));
 
-clearBtn.addEventListener("click", () => {
-  minRange.value = minRange.min;
-  maxRange.value = maxRange.max;
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      minRange.value = minRange.min;
+      maxRange.value = maxRange.max;
 
-  const checkboxes = document.querySelectorAll('.checkbox-container input');
-  checkboxes.forEach(cb => cb.checked = false);
+      checkboxes.forEach(cb => cb.checked = false);
 
-  updateRange();
+      updateRange();
+      applyFilters();
+    });
+  }
 
-  applyFilters();
-});
   updateRange();
 }
 

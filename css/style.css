@@ -56,7 +56,7 @@ p {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 70px;
+    height: 65px;
 }
 
 .logo {
@@ -110,8 +110,6 @@ p {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: inherit;
-    text-decoration: none;
     transition: background-color 0.2s ease;
 }
 
@@ -120,54 +118,96 @@ p {
     background: #f3f4f6;
 }
 
-.header-icons button:focus-visible,
-.cart-link:focus-visible {
-    outline: 2px solid #2563eb;
-    outline-offset: 2px;
-}
-
-.header-icons button img {
-    display: block;
-    width: 24px;
-    height: 24px;
-}
-
 .cart-icon-wrapper {
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.cart-icon-wrapper img {
-    display: block;
-    width: 24px;
-    height: 24px;
 }
 
 .cart-badge {
     position: absolute;
     top: -8px;
     right: -10px;
-
     min-width: 18px;
     height: 18px;
     padding: 0 5px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     background: #2563eb;
-    color: #fff;
+    color: white;
     border-radius: 50%;
     font-size: 12px;
     font-weight: 700;
-    line-height: 1;
 }
 
 .cart-badge.hidden {
     display: none;
+}
+
+.burger {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .nav {
+        position: fixed;
+        top: 65px;
+        left: 0;
+        right: 0;
+        background: white;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        padding: 20px 0;
+        border-bottom: 1px solid #eee;
+        transform: translateY(-100%);
+        opacity: 0;
+        visibility: hidden;
+        transition: 0.3s ease;
+        z-index: 999;
+    }
+
+    .nav.open {
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .burger {
+        display: flex;
+        width: 40px;
+        height: 40px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+    }
+
+    .burger span {
+        width: 20px;
+        height: 2px;
+        background: #333;
+        display: block;
+        margin: 0 auto;
+        transition: 0.3s;
+    }
+
+    .burger.active span:nth-child(1) {
+        transform: rotate(45deg) translateY(6px);
+    }
+
+    .burger.active span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .burger.active span:nth-child(3) {
+        transform: rotate(-45deg) translateY(-6px);
+    }
+}
+
+body {
+    padding-top: 65px;
 }
 
 /* FOOTER */
