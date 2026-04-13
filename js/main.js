@@ -1,7 +1,5 @@
 let allProducts = [];
 
-/* ================= NAVIGATION ================= */
-
 function showSection(id = "products") {
   const sections = document.querySelectorAll(".page-section");
   let found = false;
@@ -48,7 +46,6 @@ function setupNavigation() {
   });
 }
 
-/* ================= HEADER / FOOTER ================= */
 
 fetch("/header.html")
   .then(res => res.text())
@@ -60,6 +57,8 @@ fetch("/header.html")
 
     setupNavigation();
     updateCartBadge();
+
+    initFilter();
 
     if (isIndexPage()) {
       showSection(window.location.hash.replace("#", ""));
@@ -79,7 +78,6 @@ window.addEventListener("hashchange", () => {
   }
 });
 
-/* ================= STARS ================= */
 
 function renderStars(rating) {
   const max = 5;
@@ -102,7 +100,6 @@ function renderStars(rating) {
   return html;
 }
 
-/* ================= PRODUCTS ================= */
 
 function loadProducts() {
   fetch("/data/products.json")
@@ -125,7 +122,6 @@ function updateProductsCount(products) {
   if (el) el.textContent = `${products.length} products`;
 }
 
-/* ================= PRODUCT CARD ================= */
 
 function createProductCard(product, options = {}) {
   const card = document.createElement("div");
@@ -137,7 +133,6 @@ function createProductCard(product, options = {}) {
 
   card.innerHTML = `
     ${badge}
-
     <img src="${product.media.mainImage}" alt="${product.name}">
     <h3>${product.name}</h3>
 
@@ -159,7 +154,6 @@ function createProductCard(product, options = {}) {
   return card;
 }
 
-/* ================= RENDER ================= */
 
 function renderList(products, containerId, options = {}) {
   const container = document.getElementById(containerId);
@@ -181,7 +175,6 @@ function renderDeals(products) {
   renderList(deals, "deals-list", { sale: true });
 }
 
-/* ================= SORT ================= */
 
 function initSort() {
   const select = document.getElementById("sort-select");
@@ -212,7 +205,6 @@ function initSort() {
   });
 }
 
-/* ================= CART ================= */
 
 function getCart() {
   return JSON.parse(localStorage.getItem("cart")) || [];
@@ -227,9 +219,126 @@ function updateCartBadge() {
   if (!badge) return;
 
   const count = getCartCount();
-
   badge.textContent = count;
   badge.classList.toggle("hidden", count === 0);
+}
+
+
+function initFilter() {
+  const minRange = document.getElementById("minPrice");
+  const maxRange = document.getElementById("maxPrice");
+
+  const filterBtn = document.getElementById("filter-toggle");
+  const filterBar = document.querySelector(".filter-bar");
+  const overlay = document.getElementById("filter-overlay");
+  const closeBtn = document.getElementById("filter-close");
+
+  const checkboxes = document.querySelectorAll('.checkbox-container input');
+  const clearBtn = document.querySelector(".clear-button button");
+
+  function openFilter() {
+    filterBar.classList.add("active");
+    overlay.classList.add("active");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeFilter() {
+    filterBar.classList.remove("active");
+    overlay.classList.remove("active");
+    document.body.style.overflow = "";
+  }
+
+function updateRange() {
+  let min = parseInt(minRange.value);
+  let max = parseInt(maxRange.value);
+
+  if (min > max - 50) {
+    minRange.value = max - 50;
+    min = max - 50;
+  }
+
+  if (max < min + 50) {
+    maxRange.value = min + 50;
+    max = min + 50;
+  }
+
+  const percentMin = (min / minRange.max) * 100;
+  const percentMax = (max / maxRange.max) * 100;
+
+  const range = document.querySelector(".range-wrapper");
+
+  range.style.background = `
+    linear-gradient(
+      to right,
+      #e5e7eb 0%,
+      #e5e7eb ${percentMin}%,
+      #000 ${percentMin}%,
+      #000 ${percentMax}%,
+      #e5e7eb ${percentMax}%,
+      #e5e7eb 100%
+    )
+  `;
+}
+
+  function applyFilters() {
+    let filtered = [...allProducts];
+
+    const min = parseInt(minRange.value);
+    const max = parseInt(maxRange.value);
+
+    filtered = filtered.filter(p =>
+      p.price.current >= min && p.price.current <= max
+    );
+
+    const r5 = checkboxes[0].checked;
+    const r4 = checkboxes[1].checked;
+    const r3 = checkboxes[2].checked;
+
+    filtered = filtered.filter(p => {
+      const r = p.rating.value;
+
+      if (!r5 && !r4 && !r3) return true;
+      if (r5 && r >= 5) return true;
+      if (r4 && r >= 4) return true;
+      if (r3 && r >= 3) return true;
+
+      return false;
+    });
+
+    renderProducts(filtered);
+  }
+
+
+  if (filterBtn) filterBtn.addEventListener("click", openFilter);
+  if (overlay) overlay.addEventListener("click", closeFilter);
+  if (closeBtn) closeBtn.addEventListener("click", closeFilter);
+
+  minRange.addEventListener("input", () => {
+    updateRange();
+    applyFilters();
+  });
+
+  maxRange.addEventListener("input", () => {
+    updateRange();
+    applyFilters();
+  });
+
+  checkboxes.forEach(cb => {
+    cb.addEventListener("change", applyFilters);
+  });
+
+clearBtn.addEventListener("click", () => {
+  minRange.value = minRange.min;
+  maxRange.value = maxRange.max;
+
+  const checkboxes = document.querySelectorAll('.checkbox-container input');
+  checkboxes.forEach(cb => cb.checked = false);
+
+  updateRange();
+
+  applyFilters();
+});
+  updateRange();
 }
 
 /* ================= INIT ================= */

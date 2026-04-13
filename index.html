@@ -14,7 +14,7 @@
 </head>
 
 <body>
-
+<div class="filter-overlay" id="filter-overlay"></div>
 <div id="header"></div>
 
 <main>
@@ -117,6 +117,7 @@
 
     <div class="main-content">
         <div class="filter-bar">
+            <button class="filter-close" id="filter-close">✕</button>
             <div class="filter-header">
                 <img src="data/filter.svg">
                 <h3>Filters</h3>
@@ -138,8 +139,12 @@
             <div class="filter-footer">
                 <h3>Price Range</h3>
                 <div class="range-wrapper">
-                    <input type="range" id="minPrice" min="0" max="1000" value="100">
-                    <input type="range" id="maxPrice" min="0" max="1000" value="800">
+                    <input type="range" id="minPrice" min="0" max="3000" value="100">
+                    <input type="range" id="maxPrice" min="0" max="3000" value="800">
+                </div>
+                <div class="range-money">
+                    <h5>$0</h5>
+                    <h5>$3000</h5>
                 </div>
             </div>
 
@@ -147,6 +152,7 @@
                 <button>Clear All Filters</button>
             </div>
         </div>
+        <button class="filter-toggle" id="filter-toggle">☰ Filters</button>
         <div id="products-list" class="products-grid"></div>
     </div>
 </section>
