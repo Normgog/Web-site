@@ -105,9 +105,9 @@
       "shipping": "Free shipping"
     },
     "highlights": {
-      "batteryLife": "40 hours",
-      "connectivity": "Bluetooth 5.3",
-      "noiseCancellation": "Active ANC"
+      "outputPower": "20W",
+      "batteryLife": "15 hours",
+      "waterRating": "IPX7"
     },
     "description": "Take your music anywhere with this powerful portable speaker. Delivers rich, immersive sound with deep bass. Waterproof design perfect for outdoor adventures and pool parties.",
     "quantity": {
@@ -188,9 +188,9 @@
       "shipping": "Free shipping"
     },
     "highlights": {
-      "batteryLife": "40 hours",
-      "connectivity": "Bluetooth 5.3",
-      "noiseCancellation": "Active ANC"
+      "sensor": "45MP Full-Frame",
+      "video": "4K 60fps",
+      "isoRange": "100-51200"
     },
     "description": "Capture stunning images with this professional-grade DSLR camera. Features a full-frame sensor, 4K video recording, and exceptional low-light performance. Perfect for serious photographers and videographers.",
     "quantity": {
@@ -271,9 +271,9 @@
       "shipping": "Free shipping"
     },
     "highlights": {
-      "batteryLife": "40 hours",
-      "connectivity": "Bluetooth 5.3",
-      "noiseCancellation": "Active ANC"
+      "processor": "Intel Core i9",
+      "ram": "32GB DDR5",
+      "storage": "1TB SSD"
     },
     "description": "Powerful performance meets sleek design in this professional laptop. Equipped with the latest processor, stunning display, and all-day battery life. Ideal for creative professionals and power users.",
     "quantity": {
@@ -354,9 +354,9 @@
       "shipping": "Free shipping"
     },
     "highlights": {
-      "batteryLife": "40 hours",
-      "connectivity": "Bluetooth 5.3",
-      "noiseCancellation": "Active ANC"
+      "display": "1.9' AMOLED",
+      "batteryLife": "7 days",
+      "waterResistance": "50m"
     },
     "description": "Track your fitness goals with precision and style. Features advanced health monitoring, GPS tracking, and a vibrant always-on display. Water-resistant and built for active lifestyles.",
     "quantity": {
@@ -437,9 +437,9 @@
       "shipping": "Free shipping"
     },
     "highlights": {
-      "batteryLife": "40 hours",
-      "connectivity": "Bluetooth 5.3",
-      "noiseCancellation": "Active ANC"
+      "display": "12.9' Liquid Retina",
+      "processor": "M2 Chip",
+      "storage": "256GB"
     },
     "description": "Experience productivity and entertainment on a stunning display. This ultra-thin tablet features powerful performance, all-day battery, and support for stylus input. Perfect for work and play.",
     "quantity": {
