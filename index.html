@@ -105,13 +105,16 @@
         <p id="products-count"></p>
 
         <div class="sort-list">
-            <label for="sort-select">Sort by:</label>
-            <select id="sort-select" class="custom-select">
-                <option value="az">Name(A - Z)</option>
-                <option value="za">Name(Z - A)</option>
-                <option value="price-low">Price (Low to High)</option>
-                <option value="price-high">Price (High to Low)</option>
-            </select>
+            <label>Sort by:</label>
+            <div class="custom-select">
+                <div class="selected">Name (A - Z)</div>
+                <div class="options">
+                    <div class="option selected">Name (A - Z)</div>
+                    <div class="option">Name (Z - A)</div>
+                    <div class="option">Price (Low to High)</div>
+                    <div class="option">Price (High to Low)</div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -139,8 +142,8 @@
             <div class="filter-footer">
                 <h3>Price Range</h3>
                 <div class="range-wrapper">
-                    <input type="range" id="minPrice" min="0" max="3000" value="100">
-                    <input type="range" id="maxPrice" min="0" max="3000" value="800">
+                    <input type="range" id="minPrice" min="0" max="3000" value="0">
+                    <input type="range" id="maxPrice" min="0" max="3000" value="3000">
                 </div>
                 <div class="range-money">
                     <h5>$0</h5>

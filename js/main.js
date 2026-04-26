@@ -36,7 +36,8 @@ function setupNavigation() {
     link.addEventListener("click", (e) => {
       e.preventDefault();
 
-      const id = link.getAttribute("href").replace("#", "");
+      const href = link.getAttribute("href");
+      const id = href.split("#")[1];
 
       if (isIndexPage()) {
         showSection(id);
@@ -45,7 +46,6 @@ function setupNavigation() {
         window.location.href = `index.html#${id}`;
       }
 
-      // 🔥 закрытие меню при клике (мобилка)
       const nav = document.querySelector(".nav");
       const burger = document.getElementById("burger-btn");
 
@@ -70,8 +70,8 @@ fetch("/header.html")
     setupNavigation();
     updateCartBadge();
     initFilter();
+    initCustomSelect(); // ← подключили
 
-    /* ================= BURGER ================= */
     const burger = document.getElementById("burger-btn");
     const nav = document.querySelector(".nav");
 
@@ -132,7 +132,6 @@ function loadProducts() {
       updateProductsCount(products);
       renderProducts(products);
       renderDeals(products);
-      initSort();
     })
     .catch(err => console.error("Ошибка загрузки товаров:", err));
 }
@@ -193,34 +192,54 @@ function renderDeals(products) {
   renderList(deals, "deals-list", { sale: true });
 }
 
-/* ================= SORT ================= */
+/* ================= CUSTOM SORT ================= */
 
-function initSort() {
-  const select = document.getElementById("sort-select");
+function initCustomSelect() {
+  const select = document.querySelector('.custom-select');
   if (!select) return;
 
-  select.addEventListener("change", () => {
-    let sorted = [...allProducts];
+  const selected = select.querySelector('.selected');
+  const options = select.querySelector('.options');
+  const items = select.querySelectorAll('.option');
 
-    switch (select.value) {
-      case "az":
-        sorted.sort((a, b) => a.name.localeCompare(b.name));
-        break;
+  selected.addEventListener('click', () => {
+    options.style.display =
+      options.style.display === 'block' ? 'none' : 'block';
+  });
 
-      case "za":
-        sorted.sort((a, b) => b.name.localeCompare(a.name));
-        break;
+  items.forEach(item => {
+    item.addEventListener('click', () => {
+      items.forEach(i => i.classList.remove('selected'));
+      item.classList.add('selected');
+      selected.textContent = item.textContent;
+      options.style.display = 'none';
 
-      case "price-low":
-        sorted.sort((a, b) => a.price.current - b.price.current);
-        break;
+      let sorted = [...allProducts];
+      const value = item.textContent.trim();
 
-      case "price-high":
-        sorted.sort((a, b) => b.price.current - a.price.current);
-        break;
+      switch (value) {
+        case "Name (A - Z)":
+          sorted.sort((a, b) => a.name.localeCompare(b.name));
+          break;
+        case "Name (Z - A)":
+          sorted.sort((a, b) => b.name.localeCompare(a.name));
+          break;
+        case "Price (Low to High)":
+          sorted.sort((a, b) => a.price.current - b.price.current);
+          break;
+        case "Price (High to Low)":
+          sorted.sort((a, b) => b.price.current - a.price.current);
+          break;
+      }
+
+      renderProducts(sorted);
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!select.contains(e.target)) {
+      options.style.display = 'none';
     }
-
-    renderProducts(sorted);
   });
 }
 
@@ -249,41 +268,14 @@ function initFilter() {
   const minRange = document.getElementById("minPrice");
   const maxRange = document.getElementById("maxPrice");
 
-  const filterBtn = document.getElementById("filter-toggle");
-  const filterBar = document.querySelector(".filter-bar");
-  const overlay = document.getElementById("filter-overlay");
-  const closeBtn = document.getElementById("filter-close");
-
-  const checkboxes = document.querySelectorAll('.checkbox-container input');
-  const clearBtn = document.querySelector(".clear-button button");
-
   if (!minRange || !maxRange) return;
-
-  function openFilter() {
-    filterBar.classList.add("active");
-    overlay.classList.add("active");
-    document.body.style.overflow = "hidden";
-  }
-
-  function closeFilter() {
-    filterBar.classList.remove("active");
-    overlay.classList.remove("active");
-    document.body.style.overflow = "";
-  }
 
   function updateRange() {
     let min = parseInt(minRange.value);
     let max = parseInt(maxRange.value);
 
-    if (min > max - 50) {
-      minRange.value = max - 50;
-      min = max - 50;
-    }
-
-    if (max < min + 50) {
-      maxRange.value = min + 50;
-      max = min + 50;
-    }
+    if (min > max - 50) minRange.value = max - 50;
+    if (max < min + 50) maxRange.value = min + 50;
 
     const percentMin = (min / minRange.max) * 100;
     const percentMax = (max / maxRange.max) * 100;
@@ -315,27 +307,8 @@ function initFilter() {
       p.price.current >= min && p.price.current <= max
     );
 
-    const r5 = checkboxes[0]?.checked;
-    const r4 = checkboxes[1]?.checked;
-    const r3 = checkboxes[2]?.checked;
-
-    filtered = filtered.filter(p => {
-      const r = p.rating.value;
-
-      if (!r5 && !r4 && !r3) return true;
-      if (r5 && r >= 5) return true;
-      if (r4 && r >= 4) return true;
-      if (r3 && r >= 3) return true;
-
-      return false;
-    });
-
     renderProducts(filtered);
   }
-
-  if (filterBtn) filterBtn.addEventListener("click", openFilter);
-  if (overlay) overlay.addEventListener("click", closeFilter);
-  if (closeBtn) closeBtn.addEventListener("click", closeFilter);
 
   minRange.addEventListener("input", () => {
     updateRange();
@@ -346,20 +319,6 @@ function initFilter() {
     updateRange();
     applyFilters();
   });
-
-  checkboxes.forEach(cb => cb.addEventListener("change", applyFilters));
-
-  if (clearBtn) {
-    clearBtn.addEventListener("click", () => {
-      minRange.value = minRange.min;
-      maxRange.value = maxRange.max;
-
-      checkboxes.forEach(cb => cb.checked = false);
-
-      updateRange();
-      applyFilters();
-    });
-  }
 
   updateRange();
 }
