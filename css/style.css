@@ -6,6 +6,10 @@
     ;
 }
 
+html{
+    scroll-padding-top: 65px;
+}
+
 .container {
     max-width: 1469px;
     margin: auto;
@@ -849,7 +853,7 @@ main {
     display: flex;
     justify-content: space-between;
     margin: 0 auto;
-    padding: 20px;
+    padding: 20px 15px 20px 0;
     font-family: 'Inter', sans-serif;
     color: #4A5565;    
     font-size: 14px;
@@ -866,14 +870,14 @@ main {
     padding: 10px;
 }
 
-/* Общий контейнер секции */
+/* Общий контейнер секции
 .sort-section {
     display: flex;
-    justify-content: space-between; /* Количество товаров слева, фильтр справа */
+    justify-content: space-between; /* Количество товаров слева, фильтр справа
     align-items: center;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     padding: 10px;
-}
+} */
 
 .sort-list {
     display: flex;
@@ -1278,7 +1282,7 @@ main {
     background: #e5e7eb;
 }
 
-.sort-section {
+/* .sort-section {
     max-width: 1469px;
     display: flex;
     justify-content: space-between;
@@ -1289,7 +1293,7 @@ main {
     color: #4A5565;
     font-size: 14px;
     margin-left: 30px;
-}
+} */
 
 
 .filter-toggle {
