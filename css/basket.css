@@ -1,6 +1,7 @@
 .basket-page {
     width: 100%;
-    padding: 40px 0 80px;
+    padding: 40px 20px 80px;
+
 }
 
 .basket-hidden {
@@ -332,7 +333,7 @@
 
 @media (min-width: 768px) and (max-width: 1023px) {
     .basket-page {
-        padding: 32px 0 72px;
+        padding: 40px 20px 80px;
     }
 
     .basket-layout {
@@ -359,7 +360,7 @@
 
 @media (max-width: 767px) {
     .basket-page {
-        padding: 24px 0 48px;
+        padding: 40px 20px 80px;
     }
 
     .basket-layout {
