@@ -1,8 +1,6 @@
 let productData = null;
 
-/* =========================
-   INIT
-========================= */
+// Init
 document.addEventListener("DOMContentLoaded", initProductPage);
 
 function initProductPage() {
@@ -40,9 +38,7 @@ function initProductPage() {
         });
 }
 
-/* =========================
-   MAIN RENDER
-========================= */
+// Main reader
 function renderProduct(product) {
 
     document.getElementById("product-title").textContent = product.name;
@@ -143,9 +139,7 @@ function renderRecommendations(product, products) {
         .join("");
 }
 
-/* =========================
-   ACCORDION
-========================= */
+// Accordion
 function initAccordion(product) {
 
     const specsSection = product.sections.find(
@@ -176,9 +170,7 @@ function initAccordion(product) {
     });
 }
 
-/* =========================
-   QUANTITY
-========================= */
+// Quantity
 function initQuantity() {
 
     let currentQty = 1;
@@ -202,9 +194,7 @@ function initQuantity() {
     });
 }
 
-/* =========================
-   STARS
-========================= */
+// Stars
 function createStars(rating, maxStars = 5) {
 
     const ratingEl = document.getElementById("product-rating_stars");
@@ -231,9 +221,8 @@ function createStars(rating, maxStars = 5) {
     }
 }
 
-/* =========================
-   GALLERY
-========================= */
+// Gallery
+
 function updatePhoto(element) {
 
     if (element.classList.contains("active")) return;

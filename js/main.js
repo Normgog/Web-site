@@ -1,6 +1,6 @@
 let allProducts = [];
 
-/* ================= NAVIGATION ================= */
+// Navigation
 
 function showSection(id = "products") {
   const sections = document.querySelectorAll(".page-section");
@@ -57,7 +57,7 @@ function setupNavigation() {
   });
 }
 
-/* ================= HEADER / FOOTER ================= */
+// Header Footer
 
 fetch("/header.html")
   .then(res => res.text())
@@ -100,7 +100,7 @@ window.addEventListener("hashchange", () => {
   }
 });
 
-/* ================= PRODUCTS ================= */
+// Products
 
 function renderStars(rating) {
   const max = 5;
@@ -192,7 +192,7 @@ function renderDeals(products) {
   renderList(deals, "deals-list", { sale: true });
 }
 
-/* ================= CUSTOM SORT ================= */
+// Sort
 
 function initCustomSelect() {
   const select = document.querySelector('.custom-select');
@@ -243,7 +243,7 @@ function initCustomSelect() {
   });
 }
 
-/* ================= CART ================= */
+// Product cart
 
 function getCart() {
   return JSON.parse(localStorage.getItem("cart")) || [];
@@ -262,7 +262,7 @@ function updateCartBadge() {
   badge.classList.toggle("hidden", count === 0);
 }
 
-/* ================= FILTER ================= */
+// Filter
 
 function initFilter() {
   const minRange = document.getElementById("minPrice");
@@ -323,6 +323,6 @@ function initFilter() {
   updateRange();
 }
 
-/* ================= INIT ================= */
+// Init
 
 document.addEventListener("DOMContentLoaded", loadProducts);
