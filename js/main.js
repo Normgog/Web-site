@@ -1,6 +1,6 @@
 let allProducts = [];
 
-/* ================= NAVIGATION ================= */
+// Navigation
 
 function showSection(id = "products") {
   const sections = document.querySelectorAll(".page-section");
@@ -31,6 +31,29 @@ function isIndexPage() {
   );
 }
 
+// Burger menu
+
+function initBurgerMenu() {
+  const burger = document.getElementById("burger-btn");
+  const nav = document.querySelector(".nav");
+
+  if (!burger || !nav) return;
+
+  burger.addEventListener("click", () => {
+    burger.classList.toggle("active");
+    nav.classList.toggle("open");
+  });
+
+  nav.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      burger.classList.remove("active");
+      nav.classList.remove("open");
+    });
+  });
+}
+
+// Nav
+
 function setupNavigation() {
   document.querySelectorAll(".nav a").forEach(link => {
     link.addEventListener("click", (e) => {
@@ -44,11 +67,19 @@ function setupNavigation() {
       } else {
         window.location.href = `index.html#${id}`;
       }
+
+      const burger = document.getElementById("burger-btn");
+      const nav = document.querySelector(".nav");
+
+      if (burger && nav) {
+        burger.classList.remove("active");
+        nav.classList.remove("open");
+      }
     });
   });
 }
 
-/* ================= HEADER / FOOTER ================= */
+// Header/footer
 
 fetch("/header.html")
   .then(res => res.text())
@@ -59,9 +90,10 @@ fetch("/header.html")
     header.innerHTML = html;
 
     setupNavigation();
+    initBurgerMenu();        // 👈 ВАЖНО
     updateCartBadge();
     initFilter();
-    initCustomSelect(); // 👈 подключили кастомный select
+    initCustomSelect();
 
     if (isIndexPage()) {
       showSection(window.location.hash.replace("#", ""));
@@ -81,7 +113,7 @@ window.addEventListener("hashchange", () => {
   }
 });
 
-/* ================= PRODUCTS ================= */
+// Products
 
 function renderStars(rating) {
   const max = 5;
@@ -137,7 +169,7 @@ function createProductCard(product, options = {}) {
 
     <p class="rating">
       <span class="stars">${renderStars(product.rating.value)}</span>
-      <span class="reviews">(${product.rating.reviewsCount})</span>
+      <span class="reviews">(${product.rating.value})</span>
     </p>
 
     <div class="price-row">
@@ -174,7 +206,7 @@ function renderDeals(products) {
   renderList(deals, "deals-list", { sale: true });
 }
 
-/* ================= CUSTOM SORT (вместо initSort) ================= */
+// Custom select
 
 function initCustomSelect() {
   const select = document.querySelector(".custom-select");
@@ -226,7 +258,7 @@ function initCustomSelect() {
   });
 }
 
-/* ================= CART ================= */
+// Cart
 
 function getCart() {
   return JSON.parse(localStorage.getItem("cart")) || [];
@@ -245,7 +277,7 @@ function updateCartBadge() {
   badge.classList.toggle("hidden", count === 0);
 }
 
-/* ================= FILTER ================= */
+// Filter
 
 function initFilter() {
   const minRange = document.getElementById("minPrice");
@@ -361,6 +393,6 @@ function initFilter() {
   updateRange();
 }
 
-/* ================= INIT ================= */
+// Init
 
 document.addEventListener("DOMContentLoaded", loadProducts);
