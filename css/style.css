@@ -985,11 +985,15 @@ main {
     min-width: 220px;
 }
 
-@media (min-width: 1024px) {
+@media (max-width: 1440px) {
     .main-content {
         display: flex;
         flex-direction: row;
         gap: 24px;
+    }
+
+    .sort-section{
+        margin-left: 20px;
     }
 
     .filter-bar {
