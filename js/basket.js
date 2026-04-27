@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", initBasketPage);
+﻿document.addEventListener("DOMContentLoaded", initBasketPage);
 
 const BASKET_TAX_RATE = 0.08;
 const PROMO_CODES = {
@@ -199,6 +199,7 @@ function renderBasketItem(item) {
   const image = normalizeAssetPath(item.image);
   const category = item.category || "Electronics";
   const itemTotal = Number(item.price) * Number(item.qty);
+  const isDecreaseDisabled = Number(item.qty) <= 1;
 
   return `
         <article class="basket-item">
@@ -209,7 +210,7 @@ function renderBasketItem(item) {
                 <p class="basket-item-category">${category}</p>
 
                 <div class="basket-qty">
-                    <button class="basket-qty-btn" type="button" data-action="decrease" data-id="${item.id}">−</button>
+                    <button class="basket-qty-btn${isDecreaseDisabled ? " basket-qty-btn-disabled" : ""}" type="button" data-action="decrease" data-id="${item.id}" ${isDecreaseDisabled ? 'disabled aria-disabled="true"' : ""}>-</button>
                     <span class="basket-qty-value">${item.qty}</span>
                     <button class="basket-qty-btn" type="button" data-action="increase" data-id="${item.id}">+</button>
                 </div>
@@ -276,6 +277,7 @@ function handleBasketActions(event) {
   }
 
   if (action === "decrease") {
+    if (Number(item.qty) <= 1) return;
     item.qty = Number(item.qty) - 1;
   }
 
@@ -288,3 +290,5 @@ function handleBasketActions(event) {
   saveBasketCart(nextCart);
   renderBasketPage();
 }
+
+

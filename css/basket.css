@@ -77,6 +77,14 @@
     cursor: pointer;
 }
 
+.basket-qty-btn-disabled,
+.basket-qty-btn:disabled {
+    background: #e5e7eb;
+    color: #9ca3af;
+    border-color: #d1d5db;
+    cursor: not-allowed;
+}
+
 .basket-qty-value {
     min-width: 16px;
     text-align: center;
@@ -216,6 +224,10 @@
     cursor: pointer;
 }
 
+.promo-btn:hover {
+    background: #000000;
+}
+
 .promo-btn.applied {
     background: #9ca3af;
 }
@@ -253,6 +265,10 @@
     font-size: 18px;
     font-weight: 600;
     cursor: pointer;
+}
+
+.checkout-btn:hover {
+    background: #0e50e4;
 }
 
 .shipping-block p {
