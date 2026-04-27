@@ -1,6 +1,6 @@
 let allProducts = [];
 
-// Navigation
+/* ================= NAVIGATION ================= */
 
 function showSection(id = "products") {
   const sections = document.querySelectorAll(".page-section");
@@ -36,8 +36,7 @@ function setupNavigation() {
     link.addEventListener("click", (e) => {
       e.preventDefault();
 
-      const href = link.getAttribute("href");
-      const id = href.split("#")[1];
+      const id = link.getAttribute("href").replace("#", "");
 
       if (isIndexPage()) {
         showSection(id);
@@ -45,19 +44,11 @@ function setupNavigation() {
       } else {
         window.location.href = `index.html#${id}`;
       }
-
-      const nav = document.querySelector(".nav");
-      const burger = document.getElementById("burger-btn");
-
-      if (nav && burger) {
-        nav.classList.remove("open");
-        burger.classList.remove("active");
-      }
     });
   });
 }
 
-// Header Footer
+/* ================= HEADER / FOOTER ================= */
 
 fetch("/header.html")
   .then(res => res.text())
@@ -70,17 +61,7 @@ fetch("/header.html")
     setupNavigation();
     updateCartBadge();
     initFilter();
-    initCustomSelect(); // ← подключили
-
-    const burger = document.getElementById("burger-btn");
-    const nav = document.querySelector(".nav");
-
-    if (burger && nav) {
-      burger.addEventListener("click", () => {
-        burger.classList.toggle("active");
-        nav.classList.toggle("open");
-      });
-    }
+    initCustomSelect(); // 👈 подключили кастомный select
 
     if (isIndexPage()) {
       showSection(window.location.hash.replace("#", ""));
@@ -100,7 +81,7 @@ window.addEventListener("hashchange", () => {
   }
 });
 
-// Products
+/* ================= PRODUCTS ================= */
 
 function renderStars(rating) {
   const max = 5;
@@ -184,6 +165,7 @@ function renderList(products, containerId, options = {}) {
 }
 
 function renderProducts(products) {
+  updateProductsCount(products);
   renderList(products, "products-list");
 }
 
@@ -192,27 +174,28 @@ function renderDeals(products) {
   renderList(deals, "deals-list", { sale: true });
 }
 
-// Sort
+/* ================= CUSTOM SORT (вместо initSort) ================= */
 
 function initCustomSelect() {
-  const select = document.querySelector('.custom-select');
+  const select = document.querySelector(".custom-select");
   if (!select) return;
 
-  const selected = select.querySelector('.selected');
-  const options = select.querySelector('.options');
-  const items = select.querySelectorAll('.option');
+  const selected = select.querySelector(".selected");
+  const options = select.querySelector(".options");
+  const items = select.querySelectorAll(".option");
 
-  selected.addEventListener('click', () => {
+  selected.addEventListener("click", () => {
     options.style.display =
-      options.style.display === 'block' ? 'none' : 'block';
+      options.style.display === "block" ? "none" : "block";
   });
 
   items.forEach(item => {
-    item.addEventListener('click', () => {
-      items.forEach(i => i.classList.remove('selected'));
-      item.classList.add('selected');
+    item.addEventListener("click", () => {
+      items.forEach(i => i.classList.remove("selected"));
+      item.classList.add("selected");
+
       selected.textContent = item.textContent;
-      options.style.display = 'none';
+      options.style.display = "none";
 
       let sorted = [...allProducts];
       const value = item.textContent.trim();
@@ -236,14 +219,14 @@ function initCustomSelect() {
     });
   });
 
-  document.addEventListener('click', (e) => {
+  document.addEventListener("click", (e) => {
     if (!select.contains(e.target)) {
-      options.style.display = 'none';
+      options.style.display = "none";
     }
   });
 }
 
-// Product cart
+/* ================= CART ================= */
 
 function getCart() {
   return JSON.parse(localStorage.getItem("cart")) || [];
@@ -262,13 +245,33 @@ function updateCartBadge() {
   badge.classList.toggle("hidden", count === 0);
 }
 
-// Filter
+/* ================= FILTER ================= */
 
 function initFilter() {
   const minRange = document.getElementById("minPrice");
   const maxRange = document.getElementById("maxPrice");
 
   if (!minRange || !maxRange) return;
+
+  const filterBtn = document.getElementById("filter-toggle");
+  const filterBar = document.querySelector(".filter-bar");
+  const overlay = document.getElementById("filter-overlay");
+  const closeBtn = document.getElementById("filter-close");
+
+  const checkboxes = document.querySelectorAll('.checkbox-container input');
+  const clearBtn = document.querySelector(".clear-button button");
+
+  function openFilter() {
+    filterBar.classList.add("active");
+    overlay.classList.add("active");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeFilter() {
+    filterBar.classList.remove("active");
+    overlay.classList.remove("active");
+    document.body.style.overflow = "";
+  }
 
   function updateRange() {
     let min = parseInt(minRange.value);
@@ -307,8 +310,27 @@ function initFilter() {
       p.price.current >= min && p.price.current <= max
     );
 
+    const r5 = checkboxes[0].checked;
+    const r4 = checkboxes[1].checked;
+    const r3 = checkboxes[2].checked;
+
+    filtered = filtered.filter(p => {
+      const r = p.rating.value;
+
+      if (!r5 && !r4 && !r3) return true;
+      if (r5 && r >= 5) return true;
+      if (r4 && r >= 4) return true;
+      if (r3 && r >= 3) return true;
+
+      return false;
+    });
+
     renderProducts(filtered);
   }
+
+  if (filterBtn) filterBtn.addEventListener("click", openFilter);
+  if (overlay) overlay.addEventListener("click", closeFilter);
+  if (closeBtn) closeBtn.addEventListener("click", closeFilter);
 
   minRange.addEventListener("input", () => {
     updateRange();
@@ -320,9 +342,25 @@ function initFilter() {
     applyFilters();
   });
 
+  checkboxes.forEach(cb => {
+    cb.addEventListener("change", applyFilters);
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      minRange.value = minRange.min;
+      maxRange.value = maxRange.max;
+
+      checkboxes.forEach(cb => cb.checked = false);
+
+      updateRange();
+      applyFilters();
+    });
+  }
+
   updateRange();
 }
 
-// Init
+/* ================= INIT ================= */
 
 document.addEventListener("DOMContentLoaded", loadProducts);

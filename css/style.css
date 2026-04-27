@@ -1314,6 +1314,8 @@ main {
         z-index: 2000;
         transition: 0.3s ease;
         overflow-y: auto;
+        margin-left: 5px;
+        margin-top: 5px;
     }
 
     .filter-bar.active {
@@ -1437,11 +1439,21 @@ main {
     .products-grid {
         grid-template-columns: repeat(2, 1fr);
     }
+
+    .sort-section {
+        max-width: 1100px;
+        padding-left: 30px;
+    }
 }
 
 @media (max-width: 700px) {
     .products-grid {
         grid-template-columns: 1fr;
+    }
+
+    .sort-section {
+        max-width: 700px;
+        padding-left: 30px;
     }
 }
 
