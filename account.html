@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore | Account</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/api.css">
+    <link rel="stylesheet" href="css/account.css">
+    <link rel="icon" href="data/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+    <div id="header"></div>
+    <main class="account-page">
+        <section class="account-card">
+            <h1>Your Account</h1>
+            <p class="account-intro">Sign in to keep your cart with you.</p>
+            <div id="account-status" role="status" class="account-status"></div>
+            <div id="account-recovery" hidden>
+                <button id="session-retry" class="primary-button" type="button">Try again</button>
+                <button id="session-reset" class="text-button" type="button">Sign out</button>
+            </div>
+            <div id="account-profile" hidden>
+                <p>Signed in as <strong id="account-email"></strong></p>
+                <a href="basket.html" class="primary-button">View your cart</a>
+                <button id="sign-out" type="button" class="text-button">Sign out</button>
+            </div>
+            <div id="account-forms" hidden>
+                <div class="account-tabs" role="tablist" aria-label="Account access">
+                    <button id="login-tab" role="tab" aria-selected="true" aria-controls="login-panel" type="button">Sign in</button>
+                    <button id="register-tab" role="tab" aria-selected="false" aria-controls="register-panel" type="button">Create account</button>
+                </div>
+                <div id="login-panel" role="tabpanel" aria-labelledby="login-tab">
+                    <form id="login-form" class="account-form">
+                        <label for="login-email">Email address</label>
+                        <input id="login-email" name="email" type="email" maxlength="255" autocomplete="username" required>
+                        <label for="login-password">Password</label>
+                        <input id="login-password" name="password" type="password" maxlength="72" autocomplete="current-password" required>
+                        <button type="submit" class="primary-button">Sign in</button>
+                    </form>
+                </div>
+                <div id="register-panel" role="tabpanel" aria-labelledby="register-tab" hidden>
+                    <form id="register-form" class="account-form">
+                        <label for="register-email">Email address</label>
+                        <input id="register-email" name="email" type="email" maxlength="255" autocomplete="username" required>
+                        <label for="register-password">Password</label>
+                        <input id="register-password" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" aria-describedby="password-hint" required>
+                        <p id="password-hint">Use 8–72 characters.</p>
+                        <label for="register-confirm">Confirm password</label>
+                        <input id="register-confirm" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+                        <button type="submit" class="primary-button">Create account</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+    <div id="footer"></div>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/cart-store.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/account.js"></script>
+</body>
+</html>
