@@ -1,290 +1,219 @@
 let productData = null;
+let activeSlide = 0;
 
-// Init
-document.addEventListener("DOMContentLoaded", initProductPage);
-
-function initProductPage() {
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get("id");
-
-    if (!id) {
-        document.body.innerHTML = "<h2>No product id</h2>";
-        return;
-    }
-
-    fetch("data/products.json")
-        .then(res => res.json())
-        .then(products => {
-
-            const product = products.find(p => p.id === id);
-
-            if (!product) {
-                document.body.innerHTML = "<h2>Product not found</h2>";
-                return;
-            }
-
-            productData = product;
-
-            renderProduct(product);
-            renderRecommendations(product, products);
-            initAccordion(product);
-            initQuantity();
-            initAddToCart(product);
-
-        })
-        .catch(err => {
-            console.error("Error loading product:", err);
-            document.body.innerHTML = "<h2>Loading error</h2>";
-        });
+function setProductStatus(text, retry = false) {
+  const status = document.getElementById("product-status");
+  status.hidden = false;
+  status.replaceChildren();
+  const message = document.createElement("p");
+  message.textContent = text;
+  status.append(message);
+  if (retry) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Try again";
+    button.addEventListener("click", initProductPage);
+    status.append(button);
+  }
+  const link = document.createElement("a");
+  link.href = "index.html#products";
+  link.textContent = "Back to products";
+  status.append(link);
 }
 
-// Main reader
+async function initProductPage() {
+  const id = new URLSearchParams(window.location.search).get("id");
+  document.getElementById("product-content").hidden = true;
+  document.querySelector(".recommended-products").hidden = true;
+  if (!id) {
+    setProductStatus("Choose a product from the catalog.");
+    return;
+  }
+  setProductStatus("Loading product…");
+  try {
+    const [rawProduct, details] = await Promise.all([
+      window.ProductData.findProduct(id),
+      window.ProductData.loadDetails()
+    ]);
+    productData = window.ProductData.adapt(rawProduct, details);
+    if (id !== rawProduct.id) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("id", rawProduct.id);
+      window.history.replaceState(null, "", url);
+    }
+    renderProduct(productData);
+    initQuantity(productData);
+    initAddToCart(productData);
+    document.getElementById("product-status").hidden = true;
+    document.getElementById("product-content").hidden = false;
+    document.title = `${productData.name} | TechStore`;
+    loadRecommendations(productData, details);
+  } catch (error) {
+    setProductStatus(error.message, error.status !== 404);
+  }
+}
+
 function renderProduct(product) {
-
-    document.getElementById("product-title").textContent = product.name;
-
-    /* breadcrumbs */
-    document.getElementById("breadcrumbs").innerHTML =
-        product.category.breadcrumbs
-            .map((item, index, arr) => {
-                const isLast = index === arr.length - 1;
-
-                if (index === 0) {
-                    return `<a class="breadcrumb-link breadcrumb-home" href="index.html#products">${item}</a>`;
-                }
-
-                return isLast
-                    ? `<span class="breadcrumb-current">${item}</span>`
-                    : `<span class="breadcrumb-link">${item}</span>`;
-            })
-            .join(`<span class="breadcrumb-separator"> › </span>`);
-
-    /* main image */
-    document.getElementById("main-image").src = product.media.mainImage;
-
-    /* gallery */
-    const miniImage = document.getElementById("mini-images");
-
-    miniImage.innerHTML = product.media.gallery
-        .map((imgUrl, index) => {
-            const activeClass = index === 0 ? "active" : "";
-            return `<img class="mini-image ${activeClass}" src="${imgUrl}" onclick="updatePhoto(this)">`;
-        })
-        .join("");
-
-    /* rating */
-    document.getElementById("product-rating_value").innerHTML =
-        `(${product.rating.value})`;
-
-    createStars(product.rating.value);
-
-    document.getElementById("product-rating_reviewsCount").innerText =
-        `Based on ${product.rating.reviewsCount} reviews`;
-
-    /* price */
-    document.getElementById("product-priceCount").innerHTML =
-        product.price.formatted;
-
-    document.getElementById("product-price_shipping").innerHTML =
-        product.price.shipping;
-
-    /* highlights */
-    let htmlContent = "<ul>";
-
-    for (const [key, value] of Object.entries(product.highlights)) {
-        const label = key
-            .replace(/([A-Z])/g, " $1")
-            .replace(/^./, str => str.toUpperCase());
-
-        htmlContent += `<li><strong>${label}:</strong> ${value}</li>`;
+  document.getElementById("product-title").textContent = product.name;
+  const breadcrumbs = document.getElementById("breadcrumbs");
+  breadcrumbs.replaceChildren();
+  product.category.breadcrumbs.forEach((text, index, items) => {
+    if (index) {
+      const separator = document.createElement("span");
+      separator.className = "breadcrumb-separator";
+      separator.textContent = "›";
+      breadcrumbs.append(separator);
     }
+    const item = document.createElement(index === 0 ? "a" : "span");
+    item.className = index === items.length - 1 ? "breadcrumb-current" : "breadcrumb-link";
+    item.textContent = text;
+    if (index === 0) item.href = "index.html#products";
+    breadcrumbs.append(item);
+  });
 
-    htmlContent += "</ul>";
+  if (!product.media.gallery.length) product.media.gallery = [product.media.mainImage];
+  const thumbnails = product.media.gallery.map((url, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "thumbnail-button";
+    button.setAttribute("aria-label", `Show image ${index + 1}`);
+    const image = document.createElement("img");
+    image.src = url;
+    image.alt = `${product.name}, image ${index + 1}`;
+    image.className = "mini-image";
+    image.addEventListener("error", () => { image.src = "data/image-unavailable.svg"; }, { once: true });
+    button.append(image);
+    button.addEventListener("click", () => updatePhoto(index));
+    return button;
+  });
+  document.getElementById("mini-images").replaceChildren(...thumbnails);
+  const mainImage = document.getElementById("main-image");
+  mainImage.onerror = () => {
+    mainImage.onerror = null;
+    mainImage.src = "data/image-unavailable.svg";
+  };
+  mainImage.alt = product.name;
+  updatePhoto(0);
 
-    document.getElementById("product-highlights").innerHTML = htmlContent;
+  document.getElementById("product-rating_stars").innerHTML = renderStars(product.rating.value);
+  document.getElementById("product-rating_stars").setAttribute("aria-label", `Rating: ${product.rating.value} out of 5`);
+  document.getElementById("product-rating_value").textContent = `(${product.rating.value})`;
+  document.getElementById("product-priceCount").textContent = product.price.formatted;
+  document.getElementById("product-stock").textContent = product.stockQuantity > 0
+    ? `In stock: ${product.stockQuantity}` : "Out of stock";
+  document.getElementById("product-description_text").textContent = product.description;
 
-    /* description */
-    document.getElementById("product-description_text").innerHTML =
-        product.description;
+  const highlights = document.getElementById("product-highlights");
+  highlights.replaceChildren();
+  highlights.closest(".product-highlights").hidden = !Object.keys(product.highlights).length;
+  const list = document.createElement("ul");
+  Object.entries(product.highlights).forEach(([key, value]) => {
+    const item = document.createElement("li");
+    const label = document.createElement("strong");
+    label.textContent = `${key.replace(/([A-Z])/g, " $1").replace(/^./, character => character.toUpperCase())}: `;
+    item.append(label, document.createTextNode(String(value)));
+    list.append(item);
+  });
+  highlights.append(list);
+  initAccordion(product);
 }
 
-function renderRecommendations(product, products) {
-    const recommendationsList = document.getElementById("recommended-list");
-    if (!recommendationsList) return;
-
-    const getImagePath = path => path.startsWith("/") ? `.${path}` : path;
-
-    const recommendedIds = product.relatedProducts || [];
-    const recommendedProducts = recommendedIds
-        .map(id => products.find(item => item.id === id))
-        .filter(Boolean);
-
-    recommendationsList.innerHTML = recommendedProducts
-        .map(recommendedProduct => `
-            <a class="recommended-card" href="cart.html?id=${recommendedProduct.id}">
-                <img src="${getImagePath(recommendedProduct.media.mainImage)}" alt="${recommendedProduct.name}">
-                <div class="recommended-card-content">
-                    <h3>${recommendedProduct.name}</h3>
-                    <div class="recommended-rating">
-                        <span class="recommended-stars">★★★★★</span>
-                        <span class="recommended-reviews">(${recommendedProduct.rating.reviewsCount})</span>
-                    </div>
-                    <div class="recommended-meta">
-                        <p class="recommended-price">${recommendedProduct.price.formatted}</p>
-                        <p class="recommended-category">${recommendedProduct.category.main.toUpperCase()}</p>
-                    </div>
-                </div>
-            </a>
-        `)
-        .join("");
+async function loadRecommendations(product, details) {
+  const section = document.querySelector(".recommended-products");
+  section.hidden = true;
+  try {
+    const page = await window.ShopApi.listProducts({ limit: 4, sort_by: "title", order: "asc" });
+    const products = page.items.filter(item => item.id !== product.id).slice(0, 3);
+    renderList(products.map(item => window.ProductData.adapt(item, details)), "recommended-list");
+    section.hidden = !products.length;
+  } catch {
+    // Recommendations are optional; a failed request must not hide the current product.
+    section.hidden = true;
+  }
 }
 
-// Accordion
 function initAccordion(product) {
-
-    const specsSection = product.sections.find(
-        s => s.title === "Technical Specifications"
-    );
-
-    if (!specsSection) return;
-
-    document.getElementById("accordion-title").innerText =
-        specsSection.title;
-
-    const accordionContent = document.getElementById("accordion-content");
-
-    accordionContent.innerHTML = specsSection.content
-        .map(item => `
-            <div class="spec-row">
-                <span class="spec-label">${item.label}</span>
-                <span class="spec-value">${item.value}</span>
-            </div>
-        `)
-        .join("");
-
-    const btn = document.getElementById("accordion-toggle");
-
-    btn.addEventListener("click", () => {
-        accordionContent.classList.toggle("active");
-        btn.querySelector(".accordion-icon").classList.toggle("rotate");
-    });
+  const specs = product.sections.find(section => section.title === "Technical Specifications");
+  const accordion = document.querySelector(".product-specs-accordion");
+  accordion.hidden = !specs?.content?.length;
+  if (accordion.hidden) return;
+  const content = document.getElementById("accordion-content");
+  content.replaceChildren(...specs.content.map(item => {
+    const row = document.createElement("div");
+    row.className = "spec-row";
+    const label = document.createElement("span");
+    label.className = "spec-label";
+    label.textContent = item.label;
+    const value = document.createElement("span");
+    value.className = "spec-value";
+    value.textContent = item.value;
+    row.append(label, value);
+    return row;
+  }));
+  const button = document.getElementById("accordion-toggle");
+  button.setAttribute("aria-expanded", "false");
+  button.onclick = () => {
+    const open = content.classList.toggle("active");
+    button.setAttribute("aria-expanded", String(open));
+    button.querySelector(".accordion-icon").classList.toggle("rotate", open);
+  };
 }
 
-// Quantity
-function initQuantity() {
-
-    let currentQty = 1;
-
-    const minusBtn = document.getElementById("minus-btn");
-    const plusBtn = document.getElementById("plus-btn");
-    const qtyValue = document.getElementById("qty-value");
-
-    if (!minusBtn || !plusBtn || !qtyValue) return;
-
-    plusBtn.addEventListener("click", () => {
-        currentQty++;
-        qtyValue.textContent = currentQty;
-    });
-
-    minusBtn.addEventListener("click", () => {
-        if (currentQty > 1) {
-            currentQty--;
-            qtyValue.textContent = currentQty;
-        }
-    });
+function initQuantity(product) {
+  const minus = document.getElementById("minus-btn");
+  const plus = document.getElementById("plus-btn");
+  const value = document.getElementById("qty-value");
+  let quantity = product.stockQuantity > 0 ? 1 : 0;
+  function update() {
+    value.textContent = quantity;
+    minus.disabled = quantity <= 1;
+    plus.disabled = quantity >= product.stockQuantity;
+    document.querySelector(".add-to-cart-btn").disabled = product.stockQuantity <= 0;
+  }
+  plus.onclick = () => { quantity = Math.min(product.stockQuantity, quantity + 1); update(); };
+  minus.onclick = () => { quantity = Math.max(1, quantity - 1); update(); };
+  update();
 }
 
-// Stars
-function createStars(rating, maxStars = 5) {
-
-    const ratingEl = document.getElementById("product-rating_stars");
-    if (!ratingEl) return;
-
-    ratingEl.innerHTML = "";
-
-    for (let i = 1; i <= maxStars; i++) {
-
-        const star = document.createElement("span");
-
-        if (i <= Math.floor(rating)) {
-            star.textContent = "★";
-            star.className = "star full";
-        } else if (i - rating <= 0.5 && i - rating > 0) {
-            star.textContent = "★";
-            star.className = "star half";
-        } else {
-            star.textContent = "★";
-            star.className = "star empty";
-        }
-
-        ratingEl.appendChild(star);
-    }
-}
-
-// Gallery
-
-function updatePhoto(element) {
-
-    if (element.classList.contains("active")) return;
-
-    document.getElementById("main-image").src = element.src;
-
-    document.querySelectorAll(".mini-image")
-        .forEach(img => img.classList.remove("active"));
-
-    element.classList.add("active");
+function updatePhoto(index) {
+  if (!productData) return;
+  activeSlide = index;
+  document.getElementById("main-image").src = productData.media.gallery[index];
+  document.querySelectorAll(".thumbnail-button").forEach((button, position) => {
+    button.querySelector("img").classList.toggle("active", position === index);
+    button.setAttribute("aria-pressed", String(position === index));
+  });
 }
 
 function changeSlide(direction) {
-
-    const thumbnails = document.querySelectorAll(".mini-image");
-
-    let currentIndex = 0;
-
-    thumbnails.forEach((img, index) => {
-        if (img.classList.contains("active")) {
-            currentIndex = index;
-        }
-    });
-
-    let newIndex = currentIndex + direction;
-
-    if (newIndex >= thumbnails.length) newIndex = 0;
-    if (newIndex < 0) newIndex = thumbnails.length - 1;
-
-    updatePhoto(thumbnails[newIndex]);
+  if (!productData) return;
+  const count = productData.media.gallery.length;
+  updatePhoto((activeSlide + direction + count) % count);
 }
+
 function initAddToCart(product) {
-    const addBtn = document.querySelector(".add-to-cart-btn");
-    const qtyValue = document.getElementById("qty-value");
-
-    if (!addBtn || !qtyValue) return;
-
-    addBtn.addEventListener("click", () => {
-        const qty = Number(qtyValue.textContent) || 1;
-
-        const cart = JSON.parse(localStorage.getItem("cart")) || [];
-
-        const existingItem = cart.find(item => item.id === product.id);
-
-        if (existingItem) {
-            existingItem.qty += qty;
-        } else {
-            cart.push({
-                id: product.id,
-                name: product.name,
-                price: product.price.current,
-                formattedPrice: product.price.formatted,
-                image: product.media.mainImage,
-                category: product.category.main,
-                qty: qty
-            });
-        }
-
-        localStorage.setItem("cart", JSON.stringify(cart));
-
-        if (typeof updateCartBadge === "function") {
-            updateCartBadge();
-        }
-    });
+  const feedback = document.getElementById("cart-feedback");
+  feedback.textContent = "";
+  document.querySelector(".add-to-cart-btn").onclick = () => {
+    const quantity = Number(document.getElementById("qty-value").textContent);
+    const cart = getCart();
+    const matches = item => item.id === product.id || (product.legacyId && item.id === product.legacyId);
+    const existingQuantity = cart.filter(matches).reduce((sum, item) => sum + Math.max(0, Number(item.qty) || 0), 0);
+    if (quantity <= 0 || existingQuantity + quantity > product.stockQuantity) {
+      feedback.textContent = `Only ${product.stockQuantity} items are available, including items already in your cart.`;
+      return;
+    }
+    const item = {
+      id: product.id, name: product.name, price: product.price.current,
+      formattedPrice: product.price.formatted, image: product.media.mainImage,
+      category: product.category.main, qty: existingQuantity + quantity
+    };
+    try {
+      localStorage.setItem("cart", JSON.stringify([...cart.filter(entry => !matches(entry)), item]));
+      updateCartBadge();
+      feedback.textContent = "Added to cart.";
+    } catch { feedback.textContent = "Unable to save your cart. Please check your browser storage settings."; }
+  };
 }
+
+document.addEventListener("DOMContentLoaded", initProductPage);

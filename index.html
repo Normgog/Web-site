@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/api.css">
+<link rel="icon" href="data/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com" rel="stylesheet">
-<link href="https://googleapis.com" rel="stylesheet">
-<title>Document</title>
+<title>TechStore | Products</title>
 </head>
 
 <body>
@@ -101,26 +101,35 @@
         <h4>Discover our curated collection of high-quality tech products</h4>
     </div>
 
+    <form class="catalog-search" role="search" onsubmit="return false">
+        <label for="catalog-search">Search products</label>
+        <input id="catalog-search" type="search" maxlength="255" placeholder="Search by name or description…" autocomplete="off">
+    </form>
+
     <div class="sort-section">
-        <p id="products-count"></p>
+        <p id="products-count" role="status" aria-live="polite"></p>
 
         <div class="sort-list">
-            <label>Sort by:</label>
-            <div class="custom-select">
-                <div class="selected">Name (A - Z)</div>
-                <div class="options">
-                    <div class="option selected">Name (A - Z)</div>
-                    <div class="option">Name (Z - A)</div>
-                    <div class="option">Price (Low to High)</div>
-                    <div class="option">Price (High to Low)</div>
-                </div>
-            </div>
+            <label for="catalog-sort">Sort by:</label>
+            <select id="catalog-sort">
+                <option value="title:asc">Name (A - Z)</option>
+                <option value="title:desc">Name (Z - A)</option>
+                <option value="price:asc">Price (Low to High)</option>
+                <option value="price:desc">Price (High to Low)</option>
+            </select>
+            <label for="catalog-limit">Per page:</label>
+            <select id="catalog-limit">
+                <option value="3">3</option>
+                <option value="6" selected>6</option>
+                <option value="12">12</option>
+                <option value="24">24</option>
+            </select>
         </div>
     </div>
 
     <div class="main-content">
-        <div class="filter-bar">
-            <button class="filter-close" id="filter-close">✕</button>
+        <div class="filter-bar" id="catalog-filters">
+            <button class="filter-close" id="filter-close" type="button" aria-label="Close filters">✕</button>
             <div class="filter-header">
                 <img src="data/filter.svg">
                 <h3>Filters</h3>
@@ -129,34 +138,37 @@
             <div class="filter-section">
                 <h3>Rating</h3>
                 <label class="checkbox-container">
-                    <input type="checkbox"> 5+ Stars
+                    <input type="checkbox" name="min-rating" value="5"> 5+ Stars
                 </label>
                 <label class="checkbox-container">
-                    <input type="checkbox"> 4+ Stars
+                    <input type="checkbox" name="min-rating" value="4"> 4+ Stars
                 </label>
                 <label class="checkbox-container">
-                    <input type="checkbox"> 3+ Stars
+                    <input type="checkbox" name="min-rating" value="3"> 3+ Stars
                 </label>
             </div>
 
             <div class="filter-footer">
                 <h3>Price Range</h3>
                 <div class="range-wrapper">
-                    <input type="range" id="minPrice" min="0" max="3000" value="0">
-                    <input type="range" id="maxPrice" min="0" max="3000" value="3000">
+                    <input type="range" id="minPrice" min="0" max="3000" value="0" aria-label="Minimum price">
+                    <input type="range" id="maxPrice" min="0" max="3000" value="3000" aria-label="Maximum price">
                 </div>
                 <div class="range-money">
-                    <h5>$0</h5>
-                    <h5>$3000</h5>
+                    <h5 id="min-price-label">$0</h5>
+                    <h5 id="max-price-label">$3000</h5>
                 </div>
             </div>
 
             <div class="clear-button">
-                <button>Clear All Filters</button>
+                <button id="clear-filters" type="button">Clear All Filters</button>
             </div>
         </div>
-        <button class="filter-toggle" id="filter-toggle">☰ Filters</button>
-        <div id="products-list" class="products-grid"></div>
+        <button class="filter-toggle" id="filter-toggle" type="button" aria-controls="catalog-filters" aria-expanded="false">☰ Filters</button>
+        <div class="catalog-results">
+            <div id="products-list" class="products-grid" aria-busy="true"></div>
+            <nav id="catalog-pagination" class="catalog-pagination" aria-label="Catalog pages" hidden></nav>
+        </div>
     </div>
 </section>
 <section id="categories" class="page-section" style="display:none">
@@ -238,7 +250,11 @@
 
 <div id="footer"></div>
 
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/product-data.js"></script>
 <script src="js/main.js"></script>
+<script src="js/catalog.js"></script>
 
 </body>
 </html>
