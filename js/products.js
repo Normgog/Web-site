@@ -167,10 +167,9 @@ function initQuantity(product) {
   function update() {
     value.textContent = quantity;
     minus.disabled = quantity <= 1;
-    plus.disabled = quantity >= product.stockQuantity;
-    document.querySelector(".add-to-cart-btn").disabled = product.stockQuantity <= 0;
+    plus.disabled = quantity >= Math.min(product.stockQuantity, 1000);
   }
-  plus.onclick = () => { quantity = Math.min(product.stockQuantity, quantity + 1); update(); };
+  plus.onclick = () => { quantity = Math.min(product.stockQuantity, 1000, quantity + 1); update(); };
   minus.onclick = () => { quantity = Math.max(1, quantity - 1); update(); };
   update();
 }
@@ -193,26 +192,38 @@ function changeSlide(direction) {
 
 function initAddToCart(product) {
   const feedback = document.getElementById("cart-feedback");
+  const button = document.querySelector(".add-to-cart-btn");
+  let adding = false;
   feedback.textContent = "";
-  document.querySelector(".add-to-cart-btn").onclick = () => {
+  function updateButton() {
+    const busy = adding || window.ShopCart.state().busy;
     const quantity = Number(document.getElementById("qty-value").textContent);
-    const cart = getCart();
-    const matches = item => item.id === product.id || (product.legacyId && item.id === product.legacyId);
-    const existingQuantity = cart.filter(matches).reduce((sum, item) => sum + Math.max(0, Number(item.qty) || 0), 0);
-    if (quantity <= 0 || existingQuantity + quantity > product.stockQuantity) {
-      feedback.textContent = `Only ${product.stockQuantity} items are available, including items already in your cart.`;
+    button.disabled = busy || product.stockQuantity <= 0;
+    document.getElementById("minus-btn").disabled = busy || quantity <= 1;
+    document.getElementById("plus-btn").disabled = busy || quantity >= Math.min(product.stockQuantity, 1000);
+    document.getElementById("add-cart-label").textContent = adding ? "Adding…"
+      : window.ShopSession.isAuthenticated() ? "Add to Cart" : "Sign in to add to cart";
+  }
+  window.addEventListener("shop:session-change", updateButton);
+  window.addEventListener("shop:cart-change", updateButton);
+  window.ShopSession.ready().then(updateButton);
+  updateButton();
+  button.onclick = async () => {
+    await window.ShopSession.ready();
+    if (!window.ShopSession.isAuthenticated()) {
+      window.location.href = window.ShopSession.loginUrl(`cart.html?id=${encodeURIComponent(product.id)}`);
       return;
     }
-    const item = {
-      id: product.id, name: product.name, price: product.price.current,
-      formattedPrice: product.price.formatted, image: product.media.mainImage,
-      category: product.category.main, qty: existingQuantity + quantity
-    };
+    const quantity = Number(document.getElementById("qty-value").textContent);
+    if (adding || quantity < 1 || quantity > Math.min(product.stockQuantity, 1000)) return;
+    adding = true;
+    feedback.textContent = "";
+    updateButton();
     try {
-      localStorage.setItem("cart", JSON.stringify([...cart.filter(entry => !matches(entry)), item]));
-      updateCartBadge();
-      feedback.textContent = "Added to cart.";
-    } catch { feedback.textContent = "Unable to save your cart. Please check your browser storage settings."; }
+      const cart = await window.ShopCart.add(product.id, quantity);
+      feedback.textContent = cart ? "Added to your cart." : "Please sign in again to continue.";
+    } catch (failure) { feedback.textContent = failure.message; }
+    finally { adding = false; updateButton(); }
   };
 }
 

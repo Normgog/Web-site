@@ -1,294 +1,186 @@
-﻿document.addEventListener("DOMContentLoaded", initBasketPage);
+(function () {
+  "use strict";
+  let details = [];
 
-const BASKET_TAX_RATE = 0.08;
-const PROMO_CODES = {
-  SAVE10: 0.10
-};
-let activePromoCode = "";
+  function text(id, value) { document.getElementById(id).textContent = value; }
 
-function initBasketPage() {
-  const basketPage = document.getElementById("basket-page");
-  if (!basketPage) return;
-
-  const promoButton = document.getElementById("promo-apply-btn");
-  const promoInput = document.getElementById("promo-code");
-
-  basketPage.addEventListener("click", handleBasketActions);
-
-  if (promoButton) {
-    promoButton.addEventListener("click", applyPromoCode);
+  function showStatus(message, action) {
+    const status = document.getElementById("basket-status");
+    status.hidden = false;
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+    status.replaceChildren(paragraph);
+    if (action === "login") {
+      const link = document.createElement("a");
+      link.className = "primary-button";
+      link.href = window.ShopSession.loginUrl("basket.html");
+      link.textContent = "Sign in or create an account";
+      status.append(link);
+    } else if (action === "retry") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Try again";
+      button.addEventListener("click", refresh);
+      status.append(button);
+    }
   }
 
-  if (promoInput) {
-    promoInput.addEventListener("keydown", handlePromoKeydown);
+  function renderItem(item, disabled) {
+    const product = window.ProductData.adapt(item.product, details);
+    const article = document.createElement("article");
+    article.className = "basket-item";
+    article.dataset.itemId = item.id;
+    const image = document.createElement("img");
+    image.className = "basket-item-image";
+    image.src = product.media.mainImage;
+    image.alt = product.name;
+    image.addEventListener("error", () => { image.src = "data/image-unavailable.svg"; }, { once: true });
+    const info = document.createElement("div");
+    info.className = "basket-item-info";
+    const title = document.createElement("h3");
+    title.className = "basket-item-name";
+    const link = document.createElement("a");
+    link.href = `cart.html?id=${encodeURIComponent(item.productId)}`;
+    link.textContent = product.name;
+    title.append(link);
+    const category = document.createElement("p");
+    category.className = "basket-item-category";
+    category.textContent = product.category.main;
+    const controls = document.createElement("div");
+    controls.className = "basket-qty";
+    function actionButton(action, label, symbol, unavailable = false) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "basket-qty-btn";
+      button.dataset.action = action;
+      button.dataset.id = item.id;
+      button.setAttribute("aria-label", label);
+      button.textContent = symbol;
+      button.disabled = disabled || unavailable;
+      return button;
+    }
+    const quantity = document.createElement("span");
+    quantity.className = "basket-qty-value";
+    quantity.textContent = item.quantity;
+    controls.append(
+      actionButton("decrease", "Decrease quantity", "−", item.quantity <= 1),
+      quantity,
+      actionButton("increase", "Increase quantity", "+", item.quantity >= Math.min(product.stockQuantity, 1000))
+    );
+    info.append(title, category, controls);
+    const side = document.createElement("div");
+    side.className = "basket-item-side";
+    const remove = actionButton("remove", `Remove ${product.name}`, "×");
+    remove.className = "basket-remove";
+    const prices = document.createElement("div");
+    prices.className = "basket-item-price-block";
+    const total = document.createElement("p");
+    total.className = "basket-item-price";
+    total.textContent = window.ProductData.money(item.line_total);
+    const each = document.createElement("p");
+    each.className = "basket-item-each";
+    each.textContent = `${product.price.formatted} each`;
+    prices.append(total, each);
+    side.append(remove, prices);
+    article.append(image, info, side);
+    return article;
   }
 
-  renderBasketPage();
-}
-
-window.addEventListener("pagehide", () => {
-  activePromoCode = "";
-});
-
-window.addEventListener("pageshow", (event) => {
-  if (event.persisted) {
-    renderBasketPage();
-  }
-});
-
-function getBasketCart() {
-  return JSON.parse(localStorage.getItem("cart")) || [];
-}
-
-function saveBasketCart(cart) {
-  localStorage.setItem("cart", JSON.stringify(cart));
-
-  if (typeof updateCartBadge === "function") {
-    updateCartBadge();
-  }
-}
-
-function normalizePromoCode(code) {
-  return String(code || "").trim().toUpperCase();
-}
-
-function getPromoRate(code) {
-  return PROMO_CODES[normalizePromoCode(code)] || 0;
-}
-
-function formatPrice(value) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD"
-  }).format(value);
-}
-
-function normalizeAssetPath(path) {
-  if (!path) return "./data/products_photo/headphones.jfif";
-  if (path.startsWith("http")) return path;
-  if (path.startsWith("./")) return path;
-  if (path.startsWith("/")) return `.${path}`;
-  return `./${path}`;
-}
-
-function setText(id, value) {
-  const element = document.getElementById(id);
-  if (element) {
-    element.textContent = value;
-  }
-}
-
-function setPromoMessage(text, type = "") {
-  const promoMessage = document.getElementById("promo-message");
-  if (!promoMessage) return;
-
-  if (!text) {
-    promoMessage.textContent = "";
-    promoMessage.className = "promo-message basket-hidden";
-    return;
+  function render() {
+    const session = window.ShopSession.state();
+    const state = window.ShopCart.state();
+    const layout = document.getElementById("basket-layout");
+    const empty = document.getElementById("empty-cart");
+    const notice = document.getElementById("basket-notice");
+    const refreshButton = document.getElementById("refresh-cart");
+    layout.hidden = true;
+    empty.hidden = true;
+    notice.hidden = true;
+    refreshButton.hidden = !window.ShopSession.isAuthenticated();
+    refreshButton.disabled = state.busy || state.loading;
+    if (session.status === "restoring" || session.status === "authenticating") {
+      showStatus("Checking your account…");
+      return;
+    }
+    if (!window.ShopSession.isAuthenticated()) {
+      document.getElementById("basket-list").replaceChildren();
+      if (session.status === "unavailable") showStatus(session.error, "retry");
+      else showStatus(session.error || "Sign in to view your saved cart.", "login");
+      return;
+    }
+    if (!state.cart) {
+      showStatus(state.loading ? "Loading your cart…" : state.error || "Loading your cart…", state.error ? "retry" : undefined);
+      return;
+    }
+    document.getElementById("basket-status").hidden = true;
+    notice.hidden = !state.error;
+    notice.textContent = state.error;
+    empty.hidden = state.cart.items.length !== 0;
+    if (!state.cart.items.length) return;
+    layout.hidden = false;
+    const disabled = state.busy || state.loading || Boolean(state.error);
+    document.getElementById("basket-list").setAttribute("aria-busy", String(state.busy || state.loading));
+    document.getElementById("basket-list").replaceChildren(...state.cart.items.map(item => renderItem(item, disabled)));
+    text("basket-subtotal", window.ProductData.money(state.promo?.subtotal ?? state.cart.subtotal));
+    text("basket-total", window.ProductData.money(state.promo?.total ?? state.cart.total));
+    document.getElementById("basket-discount-row").hidden = !state.promo;
+    if (state.promo) {
+      text("basket-discount-label", `Discount (${state.promo.promo.code})`);
+      text("basket-discount", `−${window.ProductData.money(state.promo.discount_amount)}`);
+    }
+    const input = document.getElementById("promo-code");
+    if (!input.value && state.code) input.value = state.code;
+    input.disabled = disabled;
+    document.getElementById("promo-apply-btn").disabled = disabled;
+    document.getElementById("promo-apply-btn").textContent = state.busy ? "Wait…" : "Apply";
+    document.getElementById("remove-promo").hidden = !state.code;
+    document.getElementById("remove-promo").disabled = disabled;
+    const promoMessage = document.getElementById("promo-message");
+    promoMessage.textContent = state.promoError || (state.promo ? `Promo code ${state.promo.promo.code} applied.` : "");
+    promoMessage.hidden = !promoMessage.textContent;
+    promoMessage.className = `promo-message ${state.promoError ? "error" : "success"}`;
   }
 
-  promoMessage.textContent = text;
-  promoMessage.className = `promo-message ${type}`.trim();
-}
-
-function updatePromoUi(isApplied) {
-  const promoHint = document.getElementById("promo-hint");
-  const promoButton = document.getElementById("promo-apply-btn");
-
-  if (promoHint) {
-    promoHint.classList.toggle("basket-hidden", isApplied);
+  async function refresh() {
+    if (window.ShopSession.state().status === "unavailable") await window.ShopSession.retry();
+    if (window.ShopSession.isAuthenticated()) await window.ShopCart.refresh().catch(() => {});
+    render();
   }
 
-  if (promoButton) {
-    promoButton.classList.toggle("applied", isApplied);
-  }
-}
-
-function updateDiscountRow(code, discount) {
-  const discountRow = document.getElementById("basket-discount-row");
-  const discountLabel = document.getElementById("basket-discount-label");
-  const discountValue = document.getElementById("basket-discount");
-
-  if (!discountRow || !discountLabel || !discountValue) return;
-
-  if (discount > 0) {
-    discountRow.classList.remove("basket-hidden");
-    discountLabel.textContent = `Discount (${code})`;
-    discountValue.textContent = `-${formatPrice(discount)}`;
-    discountValue.classList.add("summary-discount");
-    return;
-  }
-
-  discountRow.classList.add("basket-hidden");
-  discountLabel.textContent = "Discount";
-  discountValue.textContent = "-$0.00";
-  discountValue.classList.remove("summary-discount");
-}
-
-function calculateBasketSummary(cart, promoCode) {
-  const subtotal = cart.reduce((sum, item) => {
-    return sum + Number(item.price) * Number(item.qty);
-  }, 0);
-
-  const discountRate = getPromoRate(promoCode);
-  const discount = subtotal * discountRate;
-  const taxableAmount = Math.max(subtotal - discount, 0);
-  const tax = taxableAmount * BASKET_TAX_RATE;
-  const total = taxableAmount + tax;
-
-  return {
-    subtotal,
-    discountRate,
-    discount,
-    tax,
-    total
-  };
-}
-
-function renderBasketPage() {
-  const emptyCart = document.getElementById("empty-cart");
-  const basketLayout = document.getElementById("basket-layout");
-  const basketList = document.getElementById("basket-list");
-  const promoInput = document.getElementById("promo-code");
-
-  if (!emptyCart || !basketLayout || !basketList) return;
-
-  const cart = getBasketCart().filter(item => Number(item.qty) > 0);
-  const savedPromoCode = normalizePromoCode(activePromoCode);
-
-  if (promoInput) {
-    promoInput.value = savedPromoCode;
-  }
-
-  if (cart.length === 0) {
-    emptyCart.classList.remove("basket-hidden");
-    basketLayout.classList.add("basket-hidden");
-    basketList.innerHTML = "";
-    setText("basket-subtotal", "$0.00");
-    setText("basket-tax", "$0.00");
-    setText("basket-total", "$0.00");
-    updateDiscountRow("", 0);
-    setPromoMessage("");
-    updatePromoUi(false);
-    return;
-  }
-
-  emptyCart.classList.add("basket-hidden");
-  basketLayout.classList.remove("basket-hidden");
-
-  basketList.innerHTML = cart.map(renderBasketItem).join("");
-
-  const summary = calculateBasketSummary(cart, savedPromoCode);
-
-  setText("basket-subtotal", formatPrice(summary.subtotal));
-  setText("basket-tax", formatPrice(summary.tax));
-  setText("basket-total", formatPrice(summary.total));
-  updateDiscountRow(savedPromoCode, summary.discount);
-
-  if (savedPromoCode && summary.discount > 0) {
-    setPromoMessage("Promo code applied successfully!", "success");
-    updatePromoUi(true);
-  } else {
-    setPromoMessage("");
-    updatePromoUi(false);
-  }
-}
-
-function renderBasketItem(item) {
-  const image = normalizeAssetPath(item.image);
-  const category = item.category || "Electronics";
-  const itemTotal = Number(item.price) * Number(item.qty);
-  const isDecreaseDisabled = Number(item.qty) <= 1;
-
-  return `
-        <article class="basket-item">
-            <img class="basket-item-image" src="${image}" alt="${item.name}">
-
-            <div class="basket-item-info">
-                <h3 class="basket-item-name">${item.name}</h3>
-                <p class="basket-item-category">${category}</p>
-
-                <div class="basket-qty">
-                    <button class="basket-qty-btn${isDecreaseDisabled ? " basket-qty-btn-disabled" : ""}" type="button" data-action="decrease" data-id="${item.id}" ${isDecreaseDisabled ? 'disabled aria-disabled="true"' : ""}>-</button>
-                    <span class="basket-qty-value">${item.qty}</span>
-                    <button class="basket-qty-btn" type="button" data-action="increase" data-id="${item.id}">+</button>
-                </div>
-            </div>
-
-            <div class="basket-item-side">
-                <button class="basket-remove" type="button" data-action="remove" data-id="${item.id}">&times;</button>
-
-                <div class="basket-item-price-block">
-                    <p class="basket-item-price">${formatPrice(itemTotal)}</p>
-                    <p class="basket-item-each">${formatPrice(item.price)} each</p>
-                </div>
-            </div>
-        </article>
-    `;
-}
-
-function handlePromoKeydown(event) {
-  if (event.key !== "Enter") return;
-
-  event.preventDefault();
-  applyPromoCode();
-}
-
-function applyPromoCode() {
-  const promoInput = document.getElementById("promo-code");
-  if (!promoInput) return;
-
-  const enteredCode = normalizePromoCode(promoInput.value);
-
-  if (!enteredCode) {
-    activePromoCode = "";
-    renderBasketPage();
-    setPromoMessage("Promo code removed.", "info");
-    updatePromoUi(false);
-    return;
-  }
-
-  const discountRate = getPromoRate(enteredCode);
-
-  if (!discountRate) {
-    setPromoMessage("Promo code is invalid.", "error");
-    return;
-  }
-
-  activePromoCode = enteredCode;
-  renderBasketPage();
-}
-
-function handleBasketActions(event) {
-  const button = event.target.closest("[data-action]");
-  if (!button) return;
-
-  const action = button.dataset.action;
-  const id = button.dataset.id;
-
-  const cart = getBasketCart();
-  const item = cart.find(product => product.id === id);
-
-  if (!item) return;
-
-  if (action === "increase") {
-    item.qty = Number(item.qty) + 1;
-  }
-
-  if (action === "decrease") {
-    if (Number(item.qty) <= 1) return;
-    item.qty = Number(item.qty) - 1;
-  }
-
-  let nextCart = cart.filter(product => product.qty > 0);
-
-  if (action === "remove") {
-    nextCart = cart.filter(product => product.id !== id);
-  }
-
-  saveBasketCart(nextCart);
-  renderBasketPage();
-}
-
-
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("refresh-cart").addEventListener("click", refresh);
+    document.getElementById("basket-list").addEventListener("click", async event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button || button.disabled) return;
+      const item = window.ShopCart.state().cart?.items.find(item => item.id === button.dataset.id);
+      if (!item) return;
+      try {
+        if (button.dataset.action === "remove") await window.ShopCart.remove(item.id);
+        else await window.ShopCart.update(item.id, item.quantity + (button.dataset.action === "increase" ? 1 : -1));
+      } catch { /* The store exposes the error and provides a refresh action. */ }
+    });
+    document.getElementById("promo-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (window.ShopCart.state().busy) return;
+      const code = document.getElementById("promo-code").value.trim();
+      if (!code) return;
+      try {
+        await window.ShopCart.applyPromo(code);
+        document.getElementById("promo-code").value = window.ShopCart.state().code || code;
+      } catch { /* The store exposes promo errors next to the form. */ }
+    });
+    document.getElementById("remove-promo").addEventListener("click", () => {
+      document.getElementById("promo-code").value = "";
+      window.ShopCart.removePromo();
+    });
+    window.addEventListener("shop:cart-change", render);
+    window.addEventListener("shop:session-change", () => {
+      document.getElementById("promo-code").value = "";
+      render();
+    });
+    window.addEventListener("pagehide", () => { document.getElementById("basket-layout").hidden = true; });
+    window.ProductData.loadDetails().then(data => { details = data; render(); });
+    window.ShopSession.ready().then(refresh);
+    render();
+  });
+})();

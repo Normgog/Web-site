@@ -54,6 +54,7 @@ async function loadFragment(id) {
     container.innerHTML = await response.text();
     if (id === "header") {
       setupNavigation();
+      updateAccountLink();
       updateCartBadge();
     }
   } catch (error) {
@@ -102,22 +103,41 @@ function renderList(products, containerId) {
   if (container) container.replaceChildren(...products.map(createProductCard));
 }
 
-function getCart() {
-  try {
-    const cart = JSON.parse(localStorage.getItem("cart"));
-    return Array.isArray(cart) ? cart : [];
-  } catch { return []; }
+function updateAccountLink() {
+  const link = document.getElementById("account-link");
+  if (!link) return;
+  const session = window.ShopSession.state();
+  const file = window.location.pathname.split("/").pop() || "index.html";
+  link.href = session.status === "guest"
+    ? window.ShopSession.loginUrl(file === "account.html" ? "basket.html" : `${file}${window.location.search}`)
+    : "account.html";
+  const label = session.user ? `Account: ${session.user.email}` : session.status === "guest" ? "Sign in" : "Account";
+  link.setAttribute("aria-label", label);
+  link.title = label;
 }
 
 function updateCartBadge() {
   const badge = document.getElementById("cart-badge");
   if (!badge) return;
-  const count = getCart().reduce((sum, item) => sum + Math.max(0, Number(item.qty) || 0), 0);
+  const count = window.ShopSession.isAuthenticated() ? window.ShopCart.state().cart?.total_quantity || 0 : 0;
   badge.textContent = count;
   badge.classList.toggle("hidden", count === 0);
 }
 
-window.addEventListener("storage", updateCartBadge);
+function refreshSessionCart() {
+  updateAccountLink();
+  updateCartBadge();
+  if (window.ShopSession.isAuthenticated()) window.ShopCart.refresh().catch(() => {});
+}
+
+window.addEventListener("shop:session-change", refreshSessionCart);
+window.addEventListener("shop:cart-change", updateCartBadge);
+window.addEventListener("focus", () => {
+  if (window.ShopSession.isAuthenticated()) window.ShopCart.refresh().catch(() => {});
+});
+window.addEventListener("pageshow", event => {
+  if (event.persisted) window.location.reload();
+});
 window.addEventListener("hashchange", () => {
   if (isIndexPage()) showSection(window.location.hash.slice(1));
 });
@@ -125,4 +145,5 @@ document.addEventListener("DOMContentLoaded", () => {
   loadFragment("header");
   loadFragment("footer");
   if (isIndexPage()) showSection(window.location.hash.slice(1));
+  window.ShopSession.ready().then(refreshSessionCart);
 });

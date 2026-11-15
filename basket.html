@@ -1,107 +1,72 @@
 <!doctype html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
-    <link rel="stylesheet" href="./css/style.css">
-    <link rel="stylesheet" href="./css/basket.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore | Shopping Cart</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/basket.css">
+    <link rel="stylesheet" href="css/api.css">
+    <link rel="stylesheet" href="css/account.css">
+    <link rel="icon" href="data/favicon.svg" type="image/svg+xml">
 </head>
-
 <body>
     <div id="header"></div>
     <main>
-        <main>
-            <section class="basket-page container" id="basket-page">
-                <div class="empty-cart" id="empty-cart">
-                    <div class="empty-cart-content">
-                        <h1 class="empty-cart-title">Your Cart is Empty</h1>
-                        <p class="empty-cart-text">Add some amazing products to get started!</p>
-                        <a href="./index.html#products" class="empty-cart-btn">Continue Shopping</a>
-                    </div>
+        <section class="basket-page container" id="basket-page">
+            <div class="basket-actions">
+                <h1 class="basket-title">Shopping Cart</h1>
+                <button id="refresh-cart" type="button" class="text-button" hidden>Refresh cart</button>
+            </div>
+            <div id="basket-status" class="api-message" role="status">Loading your cart…</div>
+            <div id="basket-notice" class="basket-notice cart-error" role="alert" hidden></div>
+            <div class="empty-cart" id="empty-cart" hidden>
+                <div class="empty-cart-content">
+                    <h2 class="empty-cart-title">Your Cart is Empty</h2>
+                    <p class="empty-cart-text">Find something you love and add it to your cart.</p>
+                    <a href="index.html#products" class="empty-cart-btn">Continue Shopping</a>
                 </div>
-
-                <div class="basket-layout basket-hidden" id="basket-layout">
-                    <div class="basket-main">
-                        <h1 class="basket-title">Shopping Cart</h1>
-                        <div class="basket-list" id="basket-list"></div>
-                    </div>
-
-                    <aside class="basket-sidebar">
-                        <div class="basket-card">
-                            <h2 class="basket-card-title">Order Summary</h2>
-
-                            <div class="summary-row">
-                                <span>Subtotal</span>
-                                <strong id="basket-subtotal">$0.00</strong>
-                            </div>
-
-                            <div class="summary-row basket-hidden" id="basket-discount-row">
-                                <span id="basket-discount-label">Discount</span>
-                                <strong id="basket-discount">-$0.00</strong>
-                            </div>
-
-                            <div class="summary-row">
-                                <span>Tax (8%)</span>
-                                <strong id="basket-tax">$0.00</strong>
-                            </div>
-
-                            <div class="summary-divider"></div>
-
-                            <div class="summary-total">
-                                <span>Total</span>
-                                <strong id="basket-total">$0.00</strong>
-                            </div>
-
+            </div>
+            <div class="basket-layout" id="basket-layout" hidden>
+                <div class="basket-main">
+                    <div class="basket-list" id="basket-list" aria-busy="false"></div>
+                </div>
+                <aside class="basket-sidebar">
+                    <div class="basket-card">
+                        <h2 class="basket-card-title">Order Summary</h2>
+                        <div class="summary-row"><span>Subtotal</span><strong id="basket-subtotal">$0.00</strong></div>
+                        <div class="summary-row" id="basket-discount-row" hidden>
+                            <span id="basket-discount-label">Discount</span><strong id="basket-discount" class="summary-discount">-$0.00</strong>
+                        </div>
+                        <div class="summary-divider"></div>
+                        <div class="summary-total"><span>Total</span><strong id="basket-total">$0.00</strong></div>
+                        <form id="promo-form">
                             <label class="promo-label" for="promo-code">Promo Code</label>
-
                             <div class="promo-row">
-                                <input id="promo-code" class="promo-input" type="text" placeholder="Enter code">
-                                <button class="promo-btn" id="promo-apply-btn" type="button">Apply</button>
+                                <input id="promo-code" class="promo-input" type="text" maxlength="50" placeholder="Enter code" autocomplete="off" required>
+                                <button class="promo-btn" id="promo-apply-btn" type="submit">Apply</button>
                             </div>
-
-                            <p class="promo-hint" id="promo-hint">Try code "SAVE10" for 10% off</p>
-                            <p class="promo-message basket-hidden" id="promo-message"></p>
-
-                            <button class="checkout-btn" type="button">Proceed to Checkout</button>
-                        </div>
-
-                        <div class="basket-card">
-                            <h2 class="basket-card-title basket-card-title-icon">
-                                <img src="./data/truck.svg" alt="truck" class="shipping-title-icon">
-                                <span>Shipping Information</span>
-                            </h2>
-
-                            <div class="shipping-block">
-                                <div class="shipping-row">
-                                    <img src="./data/map-pin.svg" alt="map pin" class="shipping-row-icon">
-                                    <div>
-                                        <p class="shipping-label">Delivery Address</p>
-                                        <p>123 Tech Street</p>
-                                        <p>San Francisco, CA 94105</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="summary-divider"></div>
-
-                            <div class="shipping-block">
-                                <p class="shipping-label">Estimated Delivery</p>
-                                <p>3-5 business days</p>
-                                <p class="shipping-free">Free shipping on orders over $50</p>
-                            </div>
-                        </div>
-                    </aside>
-                </div>
-            </section>
-        </main>
+                        </form>
+                        <button id="remove-promo" class="text-button" type="button" hidden>Remove promo code</button>
+                        <p class="promo-hint">Try code "SAVE10" for 10% off</p>
+                        <p class="promo-message" id="promo-message" role="status" hidden></p>
+                    </div>
+                    <div class="basket-card">
+                        <h2 class="basket-card-title">Keep Exploring</h2>
+                        <p class="basket-save-note">Your cart is saved to your account. Come back whenever you are ready.</p>
+                        <a href="index.html#products" class="primary-button">Continue Shopping</a>
+                    </div>
+                </aside>
+            </div>
+        </section>
     </main>
     <div id="footer"></div>
-    <script src="./js/main.js"></script>
-    <script src="./js/basket.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/cart-store.js"></script>
+    <script src="js/product-data.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/basket.js"></script>
 </body>
-
 </html>
