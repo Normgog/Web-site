@@ -1,0 +1,260 @@
+[
+  {
+    "legacyId": "premium-wireless-headphones",
+    "title": "Premium Wireless Headphones",
+    "category": "Audio",
+    "highlights": {
+      "batteryLife": "40 hours",
+      "connectivity": "Bluetooth 5.3",
+      "noiseCancellation": "Active ANC"
+    },
+    "sections": [
+      {
+        "title": "Technical Specifications",
+        "type": "accordion",
+        "expanded": false,
+        "content": [
+          {
+            "label": "Battery Life",
+            "value": "40 hours"
+          },
+          {
+            "label": "Connectivity",
+            "value": "Bluetooth 5.3"
+          },
+          {
+            "label": "Noise Cancellation",
+            "value": "Active ANC"
+          },
+          {
+            "label": "Driver Size",
+            "value": "40mm"
+          },
+          {
+            "label": "Weight",
+            "value": "250g"
+          },
+          {
+            "label": "Charging Time",
+            "value": "2 hours"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "legacyId": "portable-bluetooth-speaker",
+    "title": "Portable Bluetooth Speaker",
+    "category": "Audio",
+    "highlights": {
+      "outputPower": "20W",
+      "batteryLife": "15 hours",
+      "waterRating": "IPX7"
+    },
+    "sections": [
+      {
+        "title": "Technical Specifications",
+        "type": "accordion",
+        "expanded": false,
+        "content": [
+          {
+            "label": "Output Power",
+            "value": "20W"
+          },
+          {
+            "label": "Battery Life",
+            "value": "15 hours"
+          },
+          {
+            "label": "Water Rating",
+            "value": "IPX7"
+          },
+          {
+            "label": "Bluetooth",
+            "value": "5.2"
+          },
+          {
+            "label": "Range",
+            "value": "30 meters"
+          },
+          {
+            "label": "Charging",
+            "value": "USB-C"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "legacyId": "professional-dslr-camera",
+    "title": "Professional DSLR Camera",
+    "category": "Photography",
+    "highlights": {
+      "sensor": "45MP Full-Frame",
+      "video": "4K 60fps",
+      "isoRange": "100-51200"
+    },
+    "sections": [
+      {
+        "title": "Technical Specifications",
+        "type": "accordion",
+        "expanded": false,
+        "content": [
+          {
+            "label": "Sensor",
+            "value": "45MP Full-Frame"
+          },
+          {
+            "label": "Video",
+            "value": "4K 60fps"
+          },
+          {
+            "label": "ISO Range",
+            "value": "100-51200"
+          },
+          {
+            "label": "Autofocus Points",
+            "value": "693"
+          },
+          {
+            "label": "Burst Speed",
+            "value": "10 fps"
+          },
+          {
+            "label": "Display",
+            "value": "3.2' Tilting Touchscreen"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "legacyId": "professional-laptop-pro",
+    "title": "Professional Laptop Pro",
+    "category": "Computers",
+    "highlights": {
+      "processor": "Intel Core i9",
+      "ram": "32GB DDR5",
+      "storage": "1TB SSD"
+    },
+    "sections": [
+      {
+        "title": "Technical Specifications",
+        "type": "accordion",
+        "expanded": false,
+        "content": [
+          {
+            "label": "Processor",
+            "value": "Intel Core i9"
+          },
+          {
+            "label": "RAM",
+            "value": "32GB DDR5"
+          },
+          {
+            "label": "Storage",
+            "value": "1TB SSD"
+          },
+          {
+            "label": "Display",
+            "value": "15.6' 4K OLED"
+          },
+          {
+            "label": "Graphics",
+            "value": "NVIDIA RTX 4060"
+          },
+          {
+            "label": "Battery",
+            "value": "12 hours"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "legacyId": "smart-fitness-watch-ultra",
+    "title": "Smart Fitness Watch Ultra",
+    "category": "Wearables",
+    "highlights": {
+      "display": "1.9' AMOLED",
+      "batteryLife": "7 days",
+      "waterResistance": "50m"
+    },
+    "sections": [
+      {
+        "title": "Technical Specifications",
+        "type": "accordion",
+        "expanded": false,
+        "content": [
+          {
+            "label": "Display",
+            "value": "1.9' AMOLED"
+          },
+          {
+            "label": "Battery Life",
+            "value": "7 days"
+          },
+          {
+            "label": "Water Resistance",
+            "value": "50m"
+          },
+          {
+            "label": "GPS",
+            "value": "Built-in"
+          },
+          {
+            "label": "Health Sensors",
+            "value": "Heart Rate, SpO2, ECG"
+          },
+          {
+            "label": "Compatibility",
+            "value": "iOS & Android"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "legacyId": "ultra-thin-tablet-pro",
+    "title": "Ultra-Thin Tablet Pro",
+    "category": "Tablets",
+    "highlights": {
+      "display": "12.9' Liquid Retina",
+      "processor": "M2 Chip",
+      "storage": "256GB"
+    },
+    "sections": [
+      {
+        "title": "Technical Specifications",
+        "type": "accordion",
+        "expanded": false,
+        "content": [
+          {
+            "label": "Display",
+            "value": "12.9' Liquid Retina"
+          },
+          {
+            "label": "Processor",
+            "value": "M2 Chip"
+          },
+          {
+            "label": "Storage",
+            "value": "256GB"
+          },
+          {
+            "label": "RAM",
+            "value": "8GB"
+          },
+          {
+            "label": "Battery",
+            "value": "10 hours"
+          },
+          {
+            "label": "Stylus Support",
+            "value": "Stylus Support"
+          }
+        ]
+      }
+    ]
+  }
+]

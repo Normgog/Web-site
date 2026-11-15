@@ -4,24 +4,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
-        content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+        content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Document</title>
+    <title>TechStore | Product</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/product.css">
+    <link rel="stylesheet" href="css/api.css">
+    <link rel="icon" href="data/favicon.svg" type="image/svg+xml">
 </head>
 
 <body>
     <div id="header"></div>
     <main>
-        <div class="product">
+        <div class="api-message product-status" id="product-status" role="status">Loading product…</div>
+        <div class="product" id="product-content" hidden>
             <nav id="breadcrumbs"></nav>
             <div class="product-page">
                 <div class="product-image">
                     <div class="main-image">
                         <img id="main-image" alt="Product image">
-                        <button class="nav-btn prev" onclick="changeSlide(-1)">&#10094;</button>
-                        <button class="nav-btn next" onclick="changeSlide(1)">&#10095;</button>
+                        <button class="nav-btn prev" onclick="changeSlide(-1)" aria-label="Previous image">&#10094;</button>
+                        <button class="nav-btn next" onclick="changeSlide(1)" aria-label="Next image">&#10095;</button>
                     </div>
                     <div class="mini-images" id="mini-images"></div>
 
@@ -32,14 +35,13 @@
                         <p id="product-rating_stars"></p>
                         <p id="product-rating_value"></p>
                     </div>
-                    <p id="product-rating_reviewsCount"></p>
                     <div class="product-price">
                         <p id="product-priceCount"></p>
-                        <p id="product-price_shipping"></p>
+                        <p id="product-stock"></p>
                     </div>
                     <div class="product-highlights">
                         <p id="product-keyHighlights">Key Highlights</p>
-                        <p id="product-highlights"></p>
+                        <div id="product-highlights"></div>
                     </div>
                     <div class="product-description">
                         <p id="product-description">Description</p>
@@ -57,8 +59,9 @@
                             Add to Cart
                         </button>
                     </div>
+                    <p id="cart-feedback" role="status" aria-live="polite"></p>
                     <div class="product-specs-accordion">
-                        <button class="accordion-header" id="accordion-toggle">
+                        <button class="accordion-header" id="accordion-toggle" aria-controls="accordion-content" aria-expanded="false">
                             <span id="accordion-title">Technical Specifications</span>
                             <span class="accordion-icon">▼</span>
                         </button>
@@ -68,15 +71,18 @@
                 </div>
             </div>
         </div>
-        <section class="recommended-products">
-            <h2 class="recommended-title">Related Products</h2>
+        <section class="recommended-products" hidden>
+            <h2 class="recommended-title">You May Also Like</h2>
             <div class="recommended-list" id="recommended-list"></div>
         </section>
     </main>
 
     <div id="footer"></div>
-    <script src="./js/products.js"></script>
+    <script src="./js/config.js"></script>
+    <script src="./js/api.js"></script>
+    <script src="./js/product-data.js"></script>
     <script src="./js/main.js"></script>
+    <script src="./js/products.js"></script>
 
 </body>
 
