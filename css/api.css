@@ -22,7 +22,7 @@
 
 .catalog-search input { width: 100%; }
 .sort-section { flex-wrap: wrap; gap: 12px; }
-.sort-list { flex-wrap: wrap; gap: 10px; }
+.sort-list { flex-wrap: wrap; gap: 10px; height: auto; }
 .sort-list label { white-space: nowrap; }
 .catalog-results { flex: 1; min-width: 0; }
 .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
